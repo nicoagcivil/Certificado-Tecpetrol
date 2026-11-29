@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 02)</title>
+<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 03)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Certificación de Servicio Vial — TECPETROL SA</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 02</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 03</span>
           <span id="syncStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">Conectando Google Sheet...</span>
         </div>
         <p class="text-xs text-slate-400">U.T.E. Aguaragüe - Chango Norte - Central - Campo Durán & Ramos | Contratistas: BSD Ingeniería / EL ARENAL S.R.L.</p>
@@ -52,12 +52,19 @@
         <span>Período:</span>
         <input id="periodoInput" type="text" value="21/09/2026 - 20/10/2026" class="bg-transparent text-white font-semibold w-36 focus:outline-none text-xs" onchange="updatePeriodo(this.value)" />
       </label>
-      <button onclick="syncFromGoogleSheet(true)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer">
-        ↻ Leer Sheet
+
+      <!-- Botón Flecha Abajo: Cargar desde Google Sheet -->
+      <button onclick="syncFromGoogleSheet(true)" title="Descargar datos desde Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-600 shadow-sm transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>
+        <span>Cargar Sheet</span>
       </button>
-      <button onclick="pushToGoogleSheet(true)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
-        ☁ Guardar en Sheet
+
+      <!-- Botón Flecha Arriba: Guardar / Subir hacia Google Sheet -->
+      <button onclick="pushToGoogleSheet(true)" title="Subir y guardar datos en Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/40 shadow-sm transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-6 6m6-6l6 6"/></svg>
+        <span>Guardar Sheet</span>
       </button>
+
       <button onclick="loadDemoData()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
         Cargar Demo
       </button>
@@ -265,7 +272,7 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h2 class="text-base font-bold text-slate-900 mb-1">Carga de Horas y Disponibilidad de Equipos</h2>
-        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA y el bloque de EQUIPOS en RESUMEN CANTIDADES.</p>
+        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA y las fórmulas de RESUMEN CANTIDADES.</p>
 
         <form id="equipoForm" onsubmit="handleAddEquipo(event)" class="space-y-3.5">
           <div class="grid grid-cols-2 gap-3">
@@ -763,7 +770,6 @@ function computeConsolidated() {
   const raPartes  = appState.partes.filter(p => p.zona === 'RA');
 
   const isSup = fn => String(fn || '').toLowerCase().includes('supervis');
-
   const sumBy = (arr, pred, field) => arr.filter(pred).reduce((a, b) => a + (Number(b[field]) || 0), 0);
 
   const supNormAgg = sumBy(aggPartes, p => isSup(p.funcion), 'hsNorm');
@@ -1132,41 +1138,20 @@ function buildSheetsPayload() {
     return rows;
   };
 
-  const resumenCantidades = Array.from({ length: 25 }, () => Array(15).fill(''));
-  resumenCantidades[4][2] = 'SUPERVISORES';
-  resumenCantidades[4][3] = c.supNormAgg + c.sup50Agg + c.sup100Agg;
-  resumenCantidades[4][4] = c.sup50Agg;
-  resumenCantidades[4][5] = c.sup100Agg;
-  resumenCantidades[4][6] = c.supViajeAgg;
-  resumenCantidades[4][7] = c.supViandAgg;
-  resumenCantidades[4][8] = c.supNormRa + c.sup50Ra + c.sup100Ra;
-  resumenCantidades[4][9] = c.sup50Ra;
-  resumenCantidades[4][10] = c.sup100Ra;
-  resumenCantidades[4][11] = c.supViajeRa;
-  resumenCantidades[4][12] = c.supViandRa;
-
-  resumenCantidades[5][2] = 'OPERADORES';
-  resumenCantidades[5][3] = c.opNormAgg + c.op50Agg + c.op100Agg;
-  resumenCantidades[5][4] = c.op50Agg;
-  resumenCantidades[5][5] = c.op100Agg;
-  resumenCantidades[5][6] = c.opViajeAgg;
-  resumenCantidades[5][7] = c.opViandAgg;
-  resumenCantidades[5][8] = c.opNormRa + c.op50Ra + c.op100Ra;
-  resumenCantidades[5][9] = c.op50Ra;
-  resumenCantidades[5][10] = c.op100Ra;
-  resumenCantidades[5][11] = c.opViajeRa;
-  resumenCantidades[5][12] = c.opViandRa;
+  // Matriz D17:E20 de RESUMEN CANTIDADES para alimentar las fórmulas de equipos fijos
+  const resumenEquiposHoras = [
+    [c.umbrales[0].hAgg, c.umbrales[0].hRa],
+    [c.umbrales[1].hAgg, c.umbrales[1].hRa],
+    [c.umbrales[2].hAgg, c.umbrales[2].hRa],
+    [c.umbrales[3].hAgg, c.umbrales[3].hRa]
+  ];
 
   return {
     personalFijoAGG: buildPersonalSheet('AGG'),
     personalFijoRA: buildPersonalSheet('RA'),
     resumenEquiposAGG: buildEquiposSheet('AGG'),
     resumenEquiposRA: buildEquiposSheet('RA'),
-    resumenCantidades,
-    resumenContrato: [],
-    resumenDistritos: [],
-    incidencias: [],
-    ccoAfes: []
+    resumenEquiposHoras
   };
 }
 
@@ -1183,12 +1168,12 @@ function setSyncBadge(text, mode) {
 }
 
 function saveLocal() {
-  try { localStorage.setItem('tecpetrol_cert_rev02', JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem('tecpetrol_cert_rev03', JSON.stringify(appState)); } catch (e) {}
 }
 
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('tecpetrol_cert_rev02');
+    const raw = localStorage.getItem('tecpetrol_cert_rev03') || localStorage.getItem('tecpetrol_cert_rev02');
     if (raw) {
       const parsed = JSON.parse(raw);
       appState = { ...appState, ...parsed };
@@ -1243,14 +1228,14 @@ async function pushToGoogleSheet(showAlert) {
     const data = await res.json();
     if (data && data.ok) {
       setSyncBadge('Guardado en Sheet', 'ok');
-      if (showAlert) alert('Planillas y feriados guardados en Google Sheet.');
+      if (showAlert) alert('Planillas, fórmulas y feriados guardados en Google Sheet.');
     } else {
       setSyncBadge('Error al guardar', 'err');
       if (showAlert) alert('Error devuelto por Apps Script: ' + (data && data.error ? data.error : 'Desconocido'));
     }
   } catch (err) {
     setSyncBadge('Guardado local', 'err');
-    if (showAlert) alert('Guardado localmente. Verifica la URL de despliegue de Apps Script para sincronizar en la nube.');
+    if (showAlert) alert('Guardado localmente. Verifica la conexión con Apps Script.');
   }
 }
 
@@ -1269,7 +1254,6 @@ function exportWorkbookXLSX() {
   addAoA('PERSONAL FIJO RA', payload.personalFijoRA);
   addAoA('RESUMEN EQUIPOS AGG', payload.resumenEquiposAGG);
   addAoA('RESUMEN EQUIPOS RA', payload.resumenEquiposRA);
-  addAoA('RESUMEN CANTIDADES', payload.resumenCantidades);
 
   const c = computeConsolidated();
   const contratoRows = [
@@ -1284,7 +1268,7 @@ function exportWorkbookXLSX() {
   });
   addAoA('RESUMEN CONTRATO', contratoRows);
 
-  XLSX.writeFile(wb, `Certificacion_${(appState.periodo || 'Periodo').replace(/[^a-zA-Z0-9_-]/g, '_')}_Rev02.xlsx`);
+  XLSX.writeFile(wb, `Certificacion_${(appState.periodo || 'Periodo').replace(/[^a-zA-Z0-9_-]/g, '_')}_Rev03.xlsx`);
 }
 
 populateDatalists();
