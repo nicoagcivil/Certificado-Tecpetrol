@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 03)</title>
+<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 04)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -40,7 +40,7 @@
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Certificación de Servicio Vial — TECPETROL SA</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 03</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 04</span>
           <span id="syncStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">Conectando Google Sheet...</span>
         </div>
         <p class="text-xs text-slate-400">U.T.E. Aguaragüe - Chango Norte - Central - Campo Durán & Ramos | Contratistas: BSD Ingeniería / EL ARENAL S.R.L.</p>
@@ -53,13 +53,11 @@
         <input id="periodoInput" type="text" value="21/09/2026 - 20/10/2026" class="bg-transparent text-white font-semibold w-36 focus:outline-none text-xs" onchange="updatePeriodo(this.value)" />
       </label>
 
-      <!-- Botón Flecha Abajo: Cargar desde Google Sheet -->
       <button onclick="syncFromGoogleSheet(true)" title="Descargar datos desde Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-600 shadow-sm transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>
         <span>Cargar Sheet</span>
       </button>
 
-      <!-- Botón Flecha Arriba: Guardar / Subir hacia Google Sheet -->
       <button onclick="pushToGoogleSheet(true)" title="Subir y guardar datos en Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/40 shadow-sm transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-6 6m6-6l6 6"/></svg>
         <span>Guardar Sheet</span>
@@ -89,7 +87,6 @@
 
 <main class="max-w-[1440px] mx-auto px-4 py-5 space-y-5">
 
-  <!-- KPI SUMMARY BAR -->
   <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
     <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
       <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total El Arenal (Personal)</div>
@@ -272,7 +269,7 @@
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h2 class="text-base font-bold text-slate-900 mb-1">Carga de Horas y Disponibilidad de Equipos</h2>
-        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA y las fórmulas de RESUMEN CANTIDADES.</p>
+        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA y las tablas de RESUMEN CANTIDADES.</p>
 
         <form id="equipoForm" onsubmit="handleAddEquipo(event)" class="space-y-3.5">
           <div class="grid grid-cols-2 gap-3">
@@ -308,16 +305,23 @@
               <option value="TANQUE REGADOR">TANQUE REGADOR (Fijo - Disponibilidad)</option>
               <option value="CAMIONETAS 4X4 (3UD)">CAMIONETAS 4X4 (3UD) (Fijo - Disponibilidad)</option>
               <option value="CAMION LOGISTICA">CAMION LOGISTICA (Fijo - Disponibilidad)</option>
-              <option value="MOTONIVELADORA JD 770">MOTONIVELADORA JD 770 (Eventual Op/Sb)</option>
-              <option value="EXCAVADORA KOMATSU PC-200">EXCAVADORA KOMATSU PC-200 (Eventual Op/Sb)</option>
-              <option value="RETROEXCAVADORA CAT 416">RETROEXCAVADORA CAT 416 (Eventual Op/Sb)</option>
-              <option value="TOPADORA CAT D8R">TOPADORA CAT D8R (Eventual Op/Sb)</option>
+              <option value="MOTONIVELADORA 770">MOTONIVELADORA 770 (Eventual Op/Sb)</option>
+              <option value="EXCAVADORA CAT 320">EXCAVADORA CAT 320 (Eventual Op/Sb)</option>
+              <option value="EXCAVADORA DOOSAN">EXCAVADORA DOOSAN (Eventual Op/Sb)</option>
+              <option value="RETROEXCAVADORA">RETROEXCAVADORA (Eventual Op/Sb)</option>
+              <option value="VIBROCOMPACTADOR">VIBROCOMPACTADOR (Eventual Op/Sb)</option>
+              <option value="TOPADORA">TOPADORA (Eventual Op/Sb)</option>
+              <option value="CARGADORA">CARGADORA (Eventual Op/Sb)</option>
+              <option value="VOLQUETE">VOLQUETE (Eventual Op/Sb)</option>
+              <option value="CAMIONETA">CAMIONETA (Eventual Disponibilidad)</option>
+              <option value="FLETE EQUIPOS">FLETE EQUIPOS (Servicio)</option>
+              <option value="ABONO MOVITRACK">ABONO MOVITRACK (Otros)</option>
             </select>
           </div>
 
           <div class="grid grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs Trabajadas</label>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs / Cant.</label>
               <input id="eHoras" type="number" step="0.5" min="0" value="9" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono" />
             </div>
             <div>
@@ -456,7 +460,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
       <div>
         <h2 class="text-base font-bold text-slate-900">RESUMEN CANTIDADES — Personal y Equipos</h2>
-        <p class="text-xs text-slate-500">Consolidado de horas normales, extras 50%/100%, viajes, viandas y horas de máquinas por distrito.</p>
+        <p class="text-xs text-slate-500">Horas al 100% (F8, F9, K8, K9) sin redistribución por %, conservando los valores directos de Supervisores y Operadores.</p>
       </div>
       <div class="table-wrap">
         <table class="cert-table">
@@ -482,7 +486,7 @@
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
       <div>
-        <h2 class="text-base font-bold text-slate-900">RESUMEN POR DISTRITOS (ADY / CHN / CAMPO DURAN / MADREJONES)</h2>
+        <h2 class="text-base font-bold text-slate-900">RESUMEN POR DISTRITOS (ADY / CHN / CAMPO DURAN / MADREJONES / AGG)</h2>
         <p class="text-xs text-slate-500">Distribución de cantidades e importes según incidencias operativas y CCO-AFE'S.</p>
       </div>
       <div class="table-wrap">
@@ -560,7 +564,15 @@ const CONTRATO_ITEMS = [
   { pos: 32, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Carretón para Transporte', puBase: 5193277.62, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CARRETON'] || 0, qRaFn: c => c.eqDispRa['CARRETON'] || 0 },
   { pos: 33, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Tanque Regador', puBase: 4958703.13, faKey: 'equipos', qAggFn: c => c.eqDispAgg['TANQUE REGADOR'] || 0, qRaFn: c => c.eqDispRa['TANQUE REGADOR'] || 0 },
   { pos: 34, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Camionetas 4x4 (3ud)', puBase: 12453267.10, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMIONETAS 4X4 (3UD)'] || 0, qRaFn: c => c.eqDispRa['CAMIONETAS 4X4 (3UD)'] || 0 },
-  { pos: 35, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad Camión de Logística', puBase: 5299262.76, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMION LOGISTICA'] || 0, qRaFn: c => c.eqDispRa['CAMION LOGISTICA'] || 0 }
+  { pos: 35, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad Camión de Logística', puBase: 5299262.76, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMION LOGISTICA'] || 0, qRaFn: c => c.eqDispRa['CAMION LOGISTICA'] || 0 },
+  { pos: 1,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora Tipo Cat 140H hs Op (Eventual)', puBase: 72540.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['MOTONIVELADORA 770'] || 0, qRaFn: c => c.evOpRa['MOTONIVELADORA 770'] || 0 },
+  { pos: 2,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora Tipo Cat 140H hs Sb (Eventual)', puBase: 59820.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['MOTONIVELADORA 770'] || 0, qRaFn: c => c.evSbRa['MOTONIVELADORA 770'] || 0 },
+  { pos: 3,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Tipo Cat 320 hs Op (Eventual)', puBase: 96450.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['EXCAVADORA CAT 320'] || 0, qRaFn: c => c.evOpRa['EXCAVADORA CAT 320'] || 0 },
+  { pos: 4,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Tipo Cat 320 hs Sb (Eventual)', puBase: 78910.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['EXCAVADORA CAT 320'] || 0, qRaFn: c => c.evSbRa['EXCAVADORA CAT 320'] || 0 },
+  { pos: 5,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Doosan 225 hs Op (Eventual)', puBase: 88210.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['EXCAVADORA DOOSAN'] || 0, qRaFn: c => c.evOpRa['EXCAVADORA DOOSAN'] || 0 },
+  { pos: 6,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Doosan 225 hs Sb (Eventual)', puBase: 71540.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['EXCAVADORA DOOSAN'] || 0, qRaFn: c => c.evSbRa['EXCAVADORA DOOSAN'] || 0 },
+  { pos: 19, grupo: 'BSD', tipo: 'equipo', unit: 'MES', desc: 'Disponibilidad por Camioneta (Eventual)', puBase: 3295561.45, faKey: 'equipos', qAggFn: c => c.evDispAgg['CAMIONETA'] || 0, qRaFn: c => c.evDispRa['CAMIONETA'] || 0 },
+  { pos: 48, grupo: 'BSD', tipo: 'equipo', unit: 'MES', desc: 'Abono Movitrack', puBase: 17520.59, faKey: 'equipos', qAggFn: c => c.movitrackAgg || 0, qRaFn: c => c.movitrackRa || 0 }
 ];
 
 let appState = {
@@ -796,6 +808,7 @@ function computeConsolidated() {
   const opViajeRa  = sumBy(raPartes, p => !isSup(p.funcion), 'viaje');
   const opViandRa  = sumBy(raPartes, p => !isSup(p.funcion), 'viandas');
 
+  // Horas al 100% (F8=F5, F9=F6, K8=K5, K9=K6) SIN redistribución por porcentaje de horas
   const totHorasAgg = supNormAgg + sup50Agg + sup100Agg + opNormAgg + op50Agg + op100Agg;
   const totHorasRa  = supNormRa  + sup50Ra  + sup100Ra  + opNormRa  + op50Ra  + op100Ra;
   const viajeAgg = supViajeAgg + opViajeAgg;
@@ -814,9 +827,18 @@ function computeConsolidated() {
     { name: 'CAMION LOGISTICA', cap: 9999 }
   ];
 
-  const eqAggHs = {}, eqRaHs = {}, eqAggDias = {}, eqRaDias = {};
-  fixedSpecs.forEach(s => { eqAggHs[s.name] = 0; eqRaHs[s.name] = 0; eqAggDias[s.name] = 0; eqRaDias[s.name] = 0; });
+  const eventSpecs = [
+    { name: 'MOTONIVELADORA 770', sbMin: true },
+    { name: 'EXCAVADORA CAT 320', sbMin: true },
+    { name: 'EXCAVADORA DOOSAN', sbMin: true },
+    { name: 'RETROEXCAVADORA', sbMin: false },
+    { name: 'VIBROCOMPACTADOR', sbMin: false },
+    { name: 'TOPADORA', sbMin: false },
+    { name: 'CARGADORA', sbMin: false },
+    { name: 'VOLQUETE', sbMin: false }
+  ];
 
+  const eqAggHs = {}, eqRaHs = {}, eqAggDias = {}, eqRaDias = {};
   appState.equipos.forEach(e => {
     const h = Number(e.horas) || 0;
     const d = Number(e.dias) || 0;
@@ -839,15 +861,36 @@ function computeConsolidated() {
     const pctAgg = tot > 0 ? hAgg / tot : 0;
     const pctRa  = tot > 0 ? hRa / tot : 0;
 
-    eqHastaAgg[s.name] = s.cap < 9000 ? Math.round(hasta * pctAgg * 100) / 100 : 0;
-    eqHastaRa[s.name]  = s.cap < 9000 ? Math.round(hasta * pctRa * 100) / 100 : 0;
-    eqSupAgg[s.name]   = s.cap < 9000 ? Math.round(sup * pctAgg * 100) / 100 : 0;
-    eqSupRa[s.name]    = s.cap < 9000 ? Math.round(sup * pctRa * 100) / 100 : 0;
+    eqHastaAgg[s.name] = s.cap < 9000 ? Math.round(hasta * pctAgg) : 0;
+    eqHastaRa[s.name]  = s.cap < 9000 ? hasta - eqHastaAgg[s.name] : 0;
+    eqSupAgg[s.name]   = s.cap < 9000 ? Math.round(sup * pctAgg) : 0;
+    eqSupRa[s.name]    = s.cap < 9000 ? sup - eqSupAgg[s.name] : 0;
     eqDispAgg[s.name]  = s.cap >= 9000 ? (eqAggDias[s.name] > 0 ? 1 : 0) : (hAgg > 0 ? 1 : 0);
     eqDispRa[s.name]   = s.cap >= 9000 ? (eqRaDias[s.name] > 0 ? 1 : 0) : (hRa > 0 ? 1 : 0);
 
     return { ...s, hAgg, hRa, tot, hasta, sup, pctAgg, pctRa };
   });
+
+  const evOpAgg = {}, evSbAgg = {}, evOpRa = {}, evSbRa = {}, evDispAgg = {}, evDispRa = {};
+  eventSpecs.forEach(s => {
+    const hAgg = eqAggHs[s.name] || 0;
+    const hRa  = eqRaHs[s.name] || 0;
+    const tot  = hAgg + hRa;
+    const sbTot = (s.sbMin && tot > 0 && tot < 180) ? (180 - tot) : 0;
+    const pctAgg = tot > 0 ? hAgg / tot : 0;
+    evOpAgg[s.name] = Math.round(tot * pctAgg);
+    evOpRa[s.name]  = tot - evOpAgg[s.name];
+    evSbAgg[s.name] = Math.round(sbTot * pctAgg);
+    evSbRa[s.name]  = sbTot - evSbAgg[s.name];
+  });
+
+  const camAgg = eqAggHs['CAMIONETA'] || 0;
+  const camRa  = eqRaHs['CAMIONETA'] || 0;
+  evDispAgg['CAMIONETA'] = camAgg;
+  evDispRa['CAMIONETA']  = camRa;
+
+  const movitrackAgg = eqAggHs['ABONO MOVITRACK'] || 0;
+  const movitrackRa  = eqRaHs['ABONO MOVITRACK'] || 0;
 
   return {
     supNormAgg, sup50Agg, sup100Agg, supViajeAgg, supViandAgg,
@@ -855,7 +898,9 @@ function computeConsolidated() {
     supNormRa, sup50Ra, sup100Ra, supViajeRa, supViandRa,
     opNormRa, op50Ra, op100Ra, opViajeRa, opViandRa,
     totHorasAgg, totHorasRa, viajeAgg, viajeRa, viandasAgg, viandasRa,
-    eqHastaAgg, eqSupAgg, eqHastaRa, eqSupRa, eqDispAgg, eqDispRa, umbrales
+    eqHastaAgg, eqSupAgg, eqHastaRa, eqSupRa, eqDispAgg, eqDispRa, umbrales,
+    evOpAgg, evSbAgg, evOpRa, evSbRa, evDispAgg, evDispRa,
+    movitrackAgg, movitrackRa, eqAggHs, eqRaHs
   };
 }
 
@@ -1042,8 +1087,8 @@ function renderPlanillas(c) {
   `).join('');
 
   const distShares = { ADY: 0.25, CHN: 0.20, CD: 0.35, MAD: 0.20 };
-  const distHtml = CONTRATO_ITEMS.filter(i => i.grupo === 'ARENAL').map(item => {
-    const fa = appState.faPersonal;
+  const distHtml = CONTRATO_ITEMS.map(item => {
+    const fa = item.faKey === 'personal' ? appState.faPersonal : appState.faEquipos;
     const puAct = Math.round(item.puBase * fa * 100) / 100;
     const qAgg = Number(item.qAggFn(c)) || 0;
     const qRa  = Number(item.qRaFn(c)) || 0;
@@ -1096,10 +1141,11 @@ function loadDemoData() {
     { id: 105, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, operario: 'Perez Ruben', funcion: 'RETROPALA CAT N°1', hsNorm: 9, hs50: 1, hs100: 0, viaje: 1.5, viandas: 1, lugar: 'RAMOS', cco: 'MADREJONES', hsMaq: 9, trabajo: 'LIMPIEZA CUNETA RAMOS' }
   ];
   appState.equipos = [
-    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 95, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'CD 1005' },
-    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 140, standby: 0, dias: 1, cco: 'Mantenimiento area AGGR', obs: 'PTA SATELITE' },
-    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'CAMION TRACTOR', horas: 60, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'TRASLADO FERIADO' },
-    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 110, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'RAMOS NORTE' }
+    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 9, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'CD 1005' },
+    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 316, standby: 0, dias: 1, cco: 'Mantenimiento area AGGR', obs: 'PTA SATELITE' },
+    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'MOTONIVELADORA 770', horas: 133, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'EVENTUAL FERIADO' },
+    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 61, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'RAMOS NORTE' },
+    { id: 205, zona: 'RA',  fecha: '2026-09-23', esFeriado: false, equipo: 'ABONO MOVITRACK', horas: 7, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'ABONO MENSUAL' }
   ];
   saveLocal();
   recalculateAndRender();
@@ -1138,7 +1184,6 @@ function buildSheetsPayload() {
     return rows;
   };
 
-  // Matriz D17:E20 de RESUMEN CANTIDADES para alimentar las fórmulas de equipos fijos
   const resumenEquiposHoras = [
     [c.umbrales[0].hAgg, c.umbrales[0].hRa],
     [c.umbrales[1].hAgg, c.umbrales[1].hRa],
@@ -1146,12 +1191,22 @@ function buildSheetsPayload() {
     [c.umbrales[3].hAgg, c.umbrales[3].hRa]
   ];
 
+  // Filas 26 a 45 de RESUMEN CANTIDADES (D26:E45)
+  const nombres26a45 = [
+    'MOTONIVELADORA 770', 'EXCAVADORA CAT 320', 'EXCAVADORA DOOSAN', 'RETROEXCAVADORA',
+    'VIBROCOMPACTADOR', 'TOPADORA', 'CARGADORA', 'VOLQUETE', 'CAMIONETA', 'FLETE EQUIPOS',
+    'TOPADORA_FLETE', 'EXCAVADORA_FLETE', 'RODILLO_FLETE', 'MOTONIVELADORA_FLETE', 'VOLQUETE_FLETE', 'REGADOR_FLETE',
+    'SEMI REGAODR OP', 'SEMI REGAODR SB', 'ALOJAMIENTO', 'ABONO MOVITRACK'
+  ];
+  const resumenEquiposEventuales = nombres26a45.map(n => [c.eqAggHs[n] || 0, c.eqRaHs[n] || 0]);
+
   return {
     personalFijoAGG: buildPersonalSheet('AGG'),
     personalFijoRA: buildPersonalSheet('RA'),
     resumenEquiposAGG: buildEquiposSheet('AGG'),
     resumenEquiposRA: buildEquiposSheet('RA'),
-    resumenEquiposHoras
+    resumenEquiposHoras,
+    resumenEquiposEventuales
   };
 }
 
@@ -1168,12 +1223,12 @@ function setSyncBadge(text, mode) {
 }
 
 function saveLocal() {
-  try { localStorage.setItem('tecpetrol_cert_rev03', JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem('tecpetrol_cert_rev04', JSON.stringify(appState)); } catch (e) {}
 }
 
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('tecpetrol_cert_rev03') || localStorage.getItem('tecpetrol_cert_rev02');
+    const raw = localStorage.getItem('tecpetrol_cert_rev04') || localStorage.getItem('tecpetrol_cert_rev03');
     if (raw) {
       const parsed = JSON.parse(raw);
       appState = { ...appState, ...parsed };
@@ -1268,7 +1323,7 @@ function exportWorkbookXLSX() {
   });
   addAoA('RESUMEN CONTRATO', contratoRows);
 
-  XLSX.writeFile(wb, `Certificacion_${(appState.periodo || 'Periodo').replace(/[^a-zA-Z0-9_-]/g, '_')}_Rev03.xlsx`);
+  XLSX.writeFile(wb, `Certificacion_${(appState.periodo || 'Periodo').replace(/[^a-zA-Z0-9_-]/g, '_')}_Rev04.xlsx`);
 }
 
 populateDatalists();
