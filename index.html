@@ -36,7 +36,13 @@
 <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
   <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-sm shadow-lg">TECP</div>
+      <div class="flex items-center gap-2 bg-white/95 px-2.5 py-1.5 rounded-xl border border-slate-700 shadow-md">
+        <img src="logobsd.png" alt="Logo BSD" class="h-8 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+        <span class="hidden items-center justify-center px-2 py-0.5 rounded bg-blue-700 text-white text-xs font-extrabold">BSD</span>
+        <span class="text-slate-300 font-bold text-xs">|</span>
+        <img src="logocliente.png" alt="Logo Tecpetrol" class="h-8 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+        <span class="hidden items-center justify-center px-2 py-0.5 rounded bg-slate-800 text-white text-xs font-extrabold">TECPETROL</span>
+      </div>
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Certificación de Servicio Vial — TECPETROL SA</h1>
@@ -58,9 +64,17 @@
         <span>Cargar Sheet</span>
       </button>
 
-      <button onclick="pushToGoogleSheet(true)" title="Subir y guardar datos en Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/40 shadow-sm transition cursor-pointer">
+      <button onclick="pushToGoogleSheet(true, null)" title="Subir y guardar datos en Google Sheet" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold border border-indigo-400/40 shadow-sm transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20V4m0 0l-6 6m6-6l6 6"/></svg>
         <span>Guardar Sheet</span>
+      </button>
+
+      <button onclick="runPrecargaCertificacion()" title="Precarga intermedia (cada 7-10 días): compila distritos y subdistritos" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold border border-teal-400/40 shadow-sm transition cursor-pointer">
+        <span>Precarga</span>
+      </button>
+
+      <button onclick="runCierreCertificacion()" title="Carga Final / Cierre del período (día 20)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold border border-rose-400/40 shadow-sm transition cursor-pointer">
+        <span>Carga Final (Día 20)</span>
       </button>
 
       <button onclick="loadDemoData()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition cursor-pointer">
@@ -205,7 +219,7 @@
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Trabajo Realizado / Observaciones</label>
-              <input id="pTrabajo" type="text" placeholder="Ej: MANTENIMIENTO CAMINO Y LOCACION" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pTrabajo" list="listaSubdistritos" type="text" placeholder="Ej: MANTENIMIENTO CAMINO Y LOCACION / MADREJONES 12" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
           </div>
 
@@ -266,10 +280,28 @@
 
   <!-- ==================== TAB 2: FLOTA Y EQUIPOS ==================== -->
   <section id="tab-2" class="tab-panel hidden space-y-5">
+    <datalist id="listaSubdistritos">
+      <option value="MADREJONES 25"></option>
+      <option value="MADREJONES 28"></option>
+      <option value="MADREJONES 8"></option>
+      <option value="CAMINO PPAL MADREJONES"></option>
+      <option value="MADREJONES 14 Y 12"></option>
+      <option value="MADREJONES 30"></option>
+      <option value="MADREJONES 12"></option>
+      <option value="MADREJONES 35"></option>
+      <option value="MADREJONES 2"></option>
+      <option value="MADREJONES 14"></option>
+      <option value="CAMINO ADY"></option>
+      <option value="AGAP 1002"></option>
+      <option value="CAMINO PPAL AGG"></option>
+      <option value="PTA CD"></option>
+      <option value="CANTERA DEL 12"></option>
+    </datalist>
+
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <h2 class="text-base font-bold text-slate-900 mb-1">Carga de Horas y Disponibilidad de Equipos</h2>
-        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA y las tablas de RESUMEN CANTIDADES.</p>
+        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA, los subdistritos en OBSERVACIONES y RESUMEN CANTIDADES.</p>
 
         <form id="equipoForm" onsubmit="handleAddEquipo(event)" class="space-y-3.5">
           <div class="grid grid-cols-2 gap-3">
@@ -340,8 +372,8 @@
               <input id="eCco" list="listaCco" type="text" value="Mantenimiento area CD" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Locación</label>
-              <input id="eObs" type="text" placeholder="Ej: PTA SATELITE / CD 1005" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Subdistrito</label>
+              <input id="eObs" list="listaSubdistritos" type="text" placeholder="Ej: MADREJONES 12 / PTA CD" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
             </div>
           </div>
 
@@ -371,7 +403,7 @@
                 <th class="num">Hs Sb.</th>
                 <th class="num">Día</th>
                 <th>CCO - AFE'S</th>
-                <th>Observación</th>
+                <th>Observación / Subdistrito</th>
                 <th></th>
               </tr>
             </thead>
@@ -727,14 +759,14 @@ function handleAddParte(ev) {
   appState.partes.push(parte);
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
 }
 
 function deleteParte(id) {
   appState.partes = appState.partes.filter(p => p.id !== id);
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
 }
 
 function clearPartesConfirm() {
@@ -742,7 +774,7 @@ function clearPartesConfirm() {
   appState.partes = [];
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
 }
 
 function handleAddEquipo(ev) {
@@ -762,19 +794,19 @@ function handleAddEquipo(ev) {
     standby: parseFloat(document.getElementById('eStandby').value) || 0,
     dias: parseFloat(document.getElementById('eDias').value) || 0,
     cco: document.getElementById('eCco').value.trim() || 'Mantenimiento area CD',
-    obs: document.getElementById('eObs').value.trim() || 'OPERACION'
+    obs: (document.getElementById('eObs').value.trim() || 'OPERACION').toUpperCase()
   };
   appState.equipos.push(eq);
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
 }
 
 function deleteEquipo(id) {
   appState.equipos = appState.equipos.filter(e => e.id !== id);
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
 }
 
 function computeConsolidated() {
@@ -808,7 +840,6 @@ function computeConsolidated() {
   const opViajeRa  = sumBy(raPartes, p => !isSup(p.funcion), 'viaje');
   const opViandRa  = sumBy(raPartes, p => !isSup(p.funcion), 'viandas');
 
-  // Horas al 100% (F8=F5, F9=F6, K8=K5, K9=K6) SIN redistribución por porcentaje de horas
   const totHorasAgg = supNormAgg + sup50Agg + sup100Agg + opNormAgg + op50Agg + op100Agg;
   const totHorasRa  = supNormRa  + sup50Ra  + sup100Ra  + opNormRa  + op50Ra  + op100Ra;
   const viajeAgg = supViajeAgg + opViajeAgg;
@@ -976,7 +1007,7 @@ function renderEquiposTable(umbrales) {
         <td class="num">${fmtNum(e.standby, 1)}</td>
         <td class="num">${fmtNum(e.dias, 0)}</td>
         <td class="text-[11px]">${e.cco}</td>
-        <td class="text-[11px]">${e.obs}</td>
+        <td class="text-[11px] font-medium">${e.obs}</td>
         <td class="text-center">
           <button onclick="deleteEquipo(${e.id})" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-1.5 cursor-pointer">✕</button>
         </td>
@@ -1141,15 +1172,26 @@ function loadDemoData() {
     { id: 105, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, operario: 'Perez Ruben', funcion: 'RETROPALA CAT N°1', hsNorm: 9, hs50: 1, hs100: 0, viaje: 1.5, viandas: 1, lugar: 'RAMOS', cco: 'MADREJONES', hsMaq: 9, trabajo: 'LIMPIEZA CUNETA RAMOS' }
   ];
   appState.equipos = [
-    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 9, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'CD 1005' },
-    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 316, standby: 0, dias: 1, cco: 'Mantenimiento area AGGR', obs: 'PTA SATELITE' },
-    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'MOTONIVELADORA 770', horas: 133, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'EVENTUAL FERIADO' },
-    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 61, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'RAMOS NORTE' },
-    { id: 205, zona: 'RA',  fecha: '2026-09-23', esFeriado: false, equipo: 'ABONO MOVITRACK', horas: 7, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'ABONO MENSUAL' }
+    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 9, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'MADREJONES 12' },
+    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 316, standby: 0, dias: 1, cco: 'Mantenimiento area AGGR', obs: 'CAMINO PPAL MADREJONES' },
+    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'MOTONIVELADORA 770', horas: 133, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'MADREJONES 25' },
+    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 61, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'MADREJONES 8' },
+    { id: 205, zona: 'RA',  fecha: '2026-09-23', esFeriado: false, equipo: 'ABONO MOVITRACK', horas: 7, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'MADREJONES 14' }
   ];
   saveLocal();
   recalculateAndRender();
-  pushToGoogleSheet(false);
+  pushToGoogleSheet(false, null);
+}
+
+function inferirDistritoDesdeObs_(obs, zona) {
+  const s = String(obs || '').toUpperCase();
+  if (s.includes('MADREJONES')) return 'MADREJONES';
+  if (s.includes('ADY') || s.includes('MONTURA')) return 'MANTENIMIENTO AREA ADY';
+  if (s.includes('AGG') || s.includes('AGAP') || s.includes('AG 10')) return 'MANTENIMIENTO AREA AGG';
+  if (s.includes(' CD') || s.startsWith('CD ') || s.includes('PTA CD') || s.includes('QUEBRADA') || s.includes('ANGOSTURA')) {
+    return 'MANTENIMIENTO AREA CD';
+  }
+  return zona === 'RA' ? 'RAMOS' : 'AGUARAGUE';
 }
 
 function buildSheetsPayload() {
@@ -1179,7 +1221,9 @@ function buildSheetsPayload() {
     rows.push(['FECHA', 'DÍAS DE ASISTENCIA', 'OBSERVACIONES', 'FECHA', ' HORAS TRABAJADAS', "CCO-AFE'S", 'OBS.', 'DISTRITO']);
     const list = appState.equipos.filter(e => e.zona === zona);
     list.forEach(e => {
-      rows.push([e.fecha, e.dias, e.obs, e.fecha, e.horas, e.cco, e.obs, zona]);
+      const obsUpper = String(e.obs || '').trim().toUpperCase();
+      const dist = inferirDistritoDesdeObs_(obsUpper, zona);
+      rows.push([e.fecha, e.dias, obsUpper, e.fecha, e.horas, e.cco, obsUpper, dist]);
     });
     return rows;
   };
@@ -1191,7 +1235,6 @@ function buildSheetsPayload() {
     [c.umbrales[3].hAgg, c.umbrales[3].hRa]
   ];
 
-  // Filas 26 a 45 de RESUMEN CANTIDADES (D26:E45)
   const nombres26a45 = [
     'MOTONIVELADORA 770', 'EXCAVADORA CAT 320', 'EXCAVADORA DOOSAN', 'RETROEXCAVADORA',
     'VIBROCOMPACTADOR', 'TOPADORA', 'CARGADORA', 'VOLQUETE', 'CAMIONETA', 'FLETE EQUIPOS',
@@ -1267,10 +1310,17 @@ async function syncFromGoogleSheet(showAlert) {
   }
 }
 
-async function pushToGoogleSheet(showAlert) {
-  setSyncBadge('Guardando en Sheet...', 'warn');
+async function pushToGoogleSheet(showAlert, actionName) {
+  const labelAccion = actionName === 'precargar_certificacion'
+    ? 'Precargando certificación...'
+    : (actionName === 'cerrar_certificacion' ? 'Cerrando certificación (Día 20)...' : 'Guardando en Sheet...');
+  setSyncBadge(labelAccion, 'warn');
+
   try {
     const payload = {
+      action: actionName || '',
+      compilarDistritos: actionName === 'precargar_certificacion' || actionName === 'cerrar_certificacion',
+      incluirRamos: false,
       state: appState,
       feriados: Array.from(getAllFeriadosSet()),
       sheets: buildSheetsPayload()
@@ -1282,8 +1332,16 @@ async function pushToGoogleSheet(showAlert) {
     });
     const data = await res.json();
     if (data && data.ok) {
-      setSyncBadge('Guardado en Sheet', 'ok');
-      if (showAlert) alert('Planillas, fórmulas y feriados guardados en Google Sheet.');
+      setSyncBadge(actionName ? `Listo (${actionName})` : 'Guardado en Sheet', 'ok');
+      if (showAlert) {
+        if (actionName === 'precargar_certificacion') {
+          alert(`Precarga realizada correctamente. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
+        } else if (actionName === 'cerrar_certificacion') {
+          alert(`Carga Final / Cierre del día 20 completado. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
+        } else {
+          alert('Planillas, fórmulas y feriados guardados en Google Sheet.');
+        }
+      }
     } else {
       setSyncBadge('Error al guardar', 'err');
       if (showAlert) alert('Error devuelto por Apps Script: ' + (data && data.error ? data.error : 'Desconocido'));
@@ -1292,6 +1350,20 @@ async function pushToGoogleSheet(showAlert) {
     setSyncBadge('Guardado local', 'err');
     if (showAlert) alert('Guardado localmente. Verifica la conexión con Apps Script.');
   }
+}
+
+function runPrecargaCertificacion() {
+  saveLocal();
+  recalculateAndRender();
+  pushToGoogleSheet(true, 'precargar_certificacion');
+}
+
+function runCierreCertificacion() {
+  const ok = confirm('¿Confirmás la Carga Final / Cierre del período (Día 20)? Se guardarán las planillas y se compilarán distritos, subdistritos y gráficos de Madrejones.');
+  if (!ok) return;
+  saveLocal();
+  recalculateAndRender();
+  pushToGoogleSheet(true, 'cerrar_certificacion');
 }
 
 function exportWorkbookXLSX() {
