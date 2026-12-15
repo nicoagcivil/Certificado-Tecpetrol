@@ -39,7 +39,7 @@
   <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1.5 cursor-pointer">✕</button>
 </div>
 
-<!-- Modal para agregar lugar de trabajo sin usar prompt() -->
+<!-- Modal para agregar lugar de trabajo o equipo sin usar prompt() -->
 <div id="modal-lugar" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -747,12 +747,6 @@ function onFeriadoToggle() {
   }
 }
 
-function onFechaChangeEquipo() {
-  const f = document.getElementById('eFecha').value;
-  const st = getDateStatus(f);
-  document.getElementById('eFeriado').checked = st.isHoliday;
-}
-
 function fmtMoney(n) {
   const val = Number(n) || 0;
   return '$ ' + val.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1130,9 +1124,10 @@ function handleAddParte(ev) {
 
   const hsMaqInput = parseFloat(document.getElementById('pHsMaq').value) || 0;
   const hsMaqFinal = (per.esSupervisor && !supOpero) ? 0 : hsMaqInput;
+  const parteId = Date.now() + Math.random();
 
   const parte = {
-    id: Date.now() + Math.random(),
+    id: parteId,
     zona,
     contrato,
     fecha,
@@ -1154,6 +1149,25 @@ function handleAddParte(ev) {
     trabajo: lugarFinal
   };
   appState.partes.push(parte);
+
+  if (eqElegido && hsMaqFinal > 0) {
+    if (!Array.isArray(appState.equipos)) appState.equipos = [];
+    appState.equipos.push({
+      id: parteId,
+      parteId,
+      zona,
+      fecha,
+      esFeriado,
+      equipo: eqElegido,
+      modalidad: tipoEquipo,
+      horas: hsMaqFinal,
+      standby: 0,
+      dias: 1,
+      cco: ccoFinal,
+      obs: lugarFinal
+    });
+  }
+
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
@@ -1162,6 +1176,7 @@ function handleAddParte(ev) {
 
 function deleteParte(id) {
   appState.partes = appState.partes.filter(p => p.id !== id);
+  appState.equipos = (appState.equipos || []).filter(e => e.id !== id && e.parteId !== id);
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
@@ -1170,6 +1185,7 @@ function deleteParte(id) {
 
 function clearPartesConfirm() {
   appState.partes = [];
+  appState.equipos = [];
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
@@ -1237,7 +1253,7 @@ function computeConsolidated() {
   ];
 
   const eqAggHs = {}, eqRaHs = {}, eqAggDias = {}, eqRaDias = {};
-  appState.equipos.forEach(e => {
+  (appState.equipos || []).forEach(e => {
     const h = Number(e.horas) || 0;
     const d = Number(e.dias) || 0;
     if (e.zona === 'AGG') {
@@ -1476,11 +1492,11 @@ function updateKPIs(c) {
   document.getElementById('kpi-total').textContent = fmtMoney(t.granTot);
 
   const totalHH = c.totHorasAgg + c.totHorasRa;
-  const totalEqHs = appState.equipos.reduce((a, b) => a + (Number(b.horas) || 0), 0);
+  const totalEqHs = (appState.equipos || []).reduce((a, b) => a + (Number(b.horas) || 0), 0);
   document.getElementById('kpi-horas-hh').textContent = `${fmtNum(totalHH, 1)} h`;
   document.getElementById('kpi-partes-count').textContent = `${appState.partes.length} partes cargados`;
   document.getElementById('kpi-horas-eq').textContent = `${fmtNum(totalEqHs, 1)} h`;
-  document.getElementById('kpi-eq-count').textContent = `${appState.equipos.length} registros de equipos`;
+  document.getElementById('kpi-eq-count').textContent = `${(appState.equipos || []).length} registros de equipos`;
 }
 
 function loadDemoData() {
@@ -1542,7 +1558,7 @@ function buildSheetsPayload() {
   const buildEquiposSheet = zona => {
     const rows = Array.from({ length: 12 }, () => Array(8).fill(''));
     rows.push(['FECHA', 'DÍAS DE ASISTENCIA', 'OBSERVACIONES', 'FECHA', ' HORAS TRABAJADAS', "CCO-AFE'S", 'OBS.', 'DISTRITO']);
-    const list = appState.equipos.filter(e => e.zona === zona);
+    const list = (appState.equipos || []).filter(e => e.zona === zona);
     list.forEach(e => {
       const obsUpper = String(e.obs || '').trim().toUpperCase();
       const dist = inferirDistritoDesdeObs_(obsUpper, zona);
