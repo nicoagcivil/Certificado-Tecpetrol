@@ -20,8 +20,8 @@
   table.cert-table tr.row-weekend td { background: #d9d9d9 !important; color: #1e293b; }
   table.cert-table tr.row-holiday td { background: #ffff00 !important; color: #0f172a; font-weight: 700; }
   .num { text-align: right; font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', monospace; }
-  .badge-agg { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-  .badge-ra { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+  .badge-agg { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .badge-ra { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
   .badge-holiday { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
   .badge-weekend { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
   @media print {
@@ -32,6 +32,35 @@
 </style>
 </head>
 <body>
+
+<!-- Modal / Toast no bloqueante para mensajes -->
+<div id="ui-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white border border-blue-500/50 rounded-2xl shadow-2xl px-4 py-3 text-xs font-medium flex items-center justify-between gap-3">
+  <span id="ui-toast-msg"></span>
+  <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold px-1.5 cursor-pointer">✕</button>
+</div>
+
+<!-- Modal para agregar lugar de trabajo sin usar prompt() -->
+<div id="modal-lugar" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-5 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+      <div>
+        <h3 id="modal-lugar-titulo" class="text-sm font-bold text-slate-900">Agregar lugar de trabajo</h3>
+        <p id="modal-lugar-sub" class="text-xs text-slate-500">Se guardará en el catálogo y se sincronizará con Google Sheet.</p>
+      </div>
+      <button type="button" onclick="closeLugarModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm px-2 py-1 rounded-lg cursor-pointer">✕</button>
+    </div>
+    <form onsubmit="submitLugarModal(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del lugar / pozo / locación</label>
+        <input id="modal-lugar-input" type="text" required placeholder="Ej: POZO CD 1045 o CANTERA NORTE" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeLugarModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold cursor-pointer">Cancelar</button>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow cursor-pointer">Guardar lugar</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
   <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -91,10 +120,7 @@
       1. Carga Parte Diario
     </button>
     <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap">
-      2. Flota y Equipos
-    </button>
-    <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap">
-      3. Planillas de Certificación
+      2. Planillas de Certificación
     </button>
   </div>
 </header>
@@ -115,7 +141,7 @@
     <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
       <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Certificación Total Mensual</div>
       <div id="kpi-total" class="text-lg sm:text-xl font-extrabold text-emerald-700 mono mt-1">$ 0,00</div>
-      <div class="text-[11px] text-slate-500 mt-0.5">El Arenal + BSD Ingeniería</div>
+      <div id="kpi-total-sub" class="text-[11px] text-slate-500 mt-0.5">El Arenal + BSD Ingeniería</div>
     </div>
     <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-sm">
       <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Horas Hombre Registradas</div>
@@ -131,23 +157,87 @@
 
   <!-- ==================== TAB 1: CARGA PARTE DIARIO ==================== -->
   <section id="tab-1" class="tab-panel space-y-5">
+    <datalist id="listaSubdistritos">
+      <option value="MADREJONES 25"></option>
+      <option value="MADREJONES 28"></option>
+      <option value="MADREJONES 8"></option>
+      <option value="CAMINO PPAL MADREJONES"></option>
+      <option value="MADREJONES 14 Y 12"></option>
+      <option value="MADREJONES 30"></option>
+      <option value="MADREJONES 12"></option>
+      <option value="MADREJONES 35"></option>
+      <option value="MADREJONES 2"></option>
+      <option value="MADREJONES 14"></option>
+      <option value="CAMINO ADY"></option>
+      <option value="AGAP 1002"></option>
+      <option value="CAMINO PPAL AGG"></option>
+      <option value="PTA CD"></option>
+      <option value="CANTERA DEL 12"></option>
+    </datalist>
+
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
       <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div class="flex items-center justify-between mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Cargar Parte Diario de Personal</h2>
-            <p class="text-xs text-slate-500">Fines de semana en gris y feriados en amarillo al guardar.</p>
+            <h2 class="text-base font-bold text-slate-900">Cargar Parte Diario de Personal y Equipo</h2>
+            <p class="text-xs text-slate-500">Flujo unificado de dotación, equipo eventual, CCO-AFE'S y lugares de trabajo.</p>
           </div>
           <span id="formZonaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full badge-agg">AGUARAGÜE</span>
         </div>
 
         <form id="parteForm" onsubmit="handleAddParte(event)" class="space-y-3.5">
+          <!-- 1) Selección de Personal (13 personas) -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">1. Personal (13 dotación)</label>
+            <select id="pPersonalSelect" onchange="onPersonalChange()" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="">— Seleccionar persona —</option>
+            </select>
+            <div id="pRolInfo" class="text-[11px] text-slate-500 mt-1"></div>
+          </div>
+
+          <!-- Si es Supervisor: tilde "¿Operó un equipo?" -->
+          <div id="supervisorEquipoBox" class="hidden rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5">
+            <label for="pSupOperoEquipo" class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="pSupOperoEquipo" type="checkbox" onchange="onSupervisorToggleEquipo()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+              <span class="text-xs font-bold text-indigo-950">¿Operó un equipo hoy?</span>
+            </label>
+            <p class="text-[11px] text-indigo-700 mt-0.5">Por defecto no se exige equipo para supervisión; tildá esta opción si operó uno.</p>
+          </div>
+
+          <!-- Selector de Equipo (14 ítems) + Tipo Fijo/Eventual + Alta de Equipo -->
+          <div id="equipoSelectorWrap" class="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block text-xs font-semibold text-slate-700">Equipo Operado / Asignado</label>
+              <button type="button" onclick="abrirModalNuevoEquipo()" class="text-[11px] font-bold text-indigo-700 hover:text-indigo-900 bg-indigo-100 hover:bg-indigo-200 px-2 py-0.5 rounded-md transition cursor-pointer">
+                + Agregar equipo
+              </button>
+            </div>
+            <select id="pEquipoSelect" onchange="onEquipoChange()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="">— Seleccionar equipo —</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Modalidad de Certificación</label>
+                <select id="pTipoEquipo" onchange="onTipoEquipoChange()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                  <option value="FIJO">FIJO</option>
+                  <option value="EVENTUAL">EVENTUAL</option>
+                </select>
+              </div>
+              <div class="flex flex-col justify-end">
+                <span id="pTipoEquipoBadge" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 text-center">
+                  Certifica como FIJO
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2) Contrato: AGG vs RAMOS -->
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Zona / Planilla</label>
-              <select id="pZona" onchange="onZonaChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                <option value="AGG">AGUARAGÜE (PERSONAL FIJO AGG)</option>
-                <option value="RA">RAMOS (PERSONAL FIJO RA)</option>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">2. Contrato</label>
+              <select id="pContrato" onchange="onContratoChange()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="AGG">AGG (AGUARAGÜE)</option>
+                <option value="RAMOS">RAMOS (RA)</option>
               </select>
             </div>
             <div>
@@ -156,7 +246,7 @@
             </div>
           </div>
 
-          <div class="rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2 flex items-center justify-between gap-2">
             <label for="pFeriado" class="flex items-center gap-2.5 cursor-pointer select-none">
               <input id="pFeriado" type="checkbox" onchange="onFeriadoToggle()" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
               <span class="text-xs font-bold text-slate-900">¿Es feriado en Argentina?</span>
@@ -164,62 +254,75 @@
             <span id="pDiaTipoBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200">Día hábil</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rama AGG: 5 CCO-AFE'S normalizados + Lugar de trabajo -->
+          <div id="bloqueAGG" class="space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-3.5">
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Operario / Supervisor</label>
-              <input id="pOperario" list="listaOperarios" type="text" placeholder="Ej: Montes Jose" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              <datalist id="listaOperarios"></datalist>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">CCO - AFE'S (5 normalizados AGG)</label>
+              <select id="pCcoAgg" onchange="onCcoAggChange()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="MANTENIMIENTO AREA CD">MANTENIMIENTO AREA CD</option>
+                <option value="MANTENIMIENTO AREA LO">MANTENIMIENTO AREA LO</option>
+                <option value="MANTENIMIENTO AREA AGG">MANTENIMIENTO AREA AGG</option>
+                <option value="MANTENIMIENTO AREA CHN">MANTENIMIENTO AREA CHN</option>
+                <option value="MANTENIMIENTO AREA ADY">MANTENIMIENTO AREA ADY</option>
+              </select>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Equipo / Función</label>
-              <input id="pFuncion" list="listaFunciones" type="text" placeholder="Ej: Supervisor general" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              <datalist id="listaFunciones"></datalist>
+            <div id="lugarAggWrap">
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Lugar de Trabajo (AGG)</label>
+                <button type="button" onclick="agregarLugarTrabajo('AGG')" class="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-100 hover:bg-blue-200 px-2 py-0.5 rounded-md transition cursor-pointer">
+                  + Agregar lugar de trabajo
+                </button>
+              </div>
+              <select id="pLugarAgg" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
+            </div>
+            <div id="supervisorZonaCcoBox" class="hidden rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
+              <span class="font-semibold">Zona asignada al Supervisor según CCO - AFE'S:</span>
+              <span id="pSupervisorZonaCcoTexto" class="font-extrabold ml-1">CAMPO DURAN</span>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+          <!-- Rama RAMOS: bloque separado con MANTENIMIENTO AREA RA + lugares RAMOS -->
+          <div id="bloqueRAMOS" class="hidden space-y-3 rounded-xl border border-red-200 bg-red-50/50 p-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">CCO - AFE'S (RAMOS)</label>
+              <input id="pCcoRamos" type="text" value="MANTENIMIENTO AREA RA" readonly class="w-full rounded-lg border border-red-200 bg-red-100/70 text-red-950 px-3 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Lugar de Trabajo (RAMOS)</label>
+                <button type="button" onclick="agregarLugarTrabajo('RAMOS')" class="text-[11px] font-bold text-red-800 hover:text-red-950 bg-red-100 hover:bg-red-200 px-2 py-0.5 rounded-md transition cursor-pointer">
+                  + Agregar lugar de trabajo
+                </button>
+              </div>
+              <select id="pLugarRamos" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:ring-2 focus:ring-red-500 focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Fila unificada: Hs Norm, Extras 50%, Extras 100%, Hs Viaje, Viandas y Hs Máquina -->
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs Norm.</label>
-              <input id="pHsNorm" type="number" step="0.5" min="0" value="9" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pHsNorm" type="number" step="0.5" min="0" value="9" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Extras 50%</label>
-              <input id="pHs50" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pHs50" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Extras 100%</label>
-              <input id="pHs100" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pHs100" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs Viaje</label>
-              <input id="pViaje" type="number" step="0.5" min="0" value="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pViaje" type="number" step="0.5" min="0" value="2" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-700 mb-1">Viandas</label>
-              <input id="pViandas" type="number" step="1" min="0" value="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Lugar de Trabajo</label>
-              <input id="pLugar" type="text" value="CAMPO DURAN" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <input id="pViandas" type="number" step="1" min="0" value="1" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">CCO - AFE'S</label>
-              <input id="pCco" list="listaCco" type="text" value="Mantenimiento area CD" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-              <datalist id="listaCco"></datalist>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Hs Máquina</label>
-              <input id="pHsMaq" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Trabajo Realizado / Observaciones</label>
-              <input id="pTrabajo" list="listaSubdistritos" type="text" placeholder="Ej: MANTENIMIENTO CAMINO Y LOCACION / MADREJONES 12" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs Máquina</label>
+              <input id="pHsMaq" type="number" step="0.5" min="0" value="9" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
           </div>
 
@@ -267,6 +370,8 @@
                 <th class="num">100%</th>
                 <th class="num">Viaje</th>
                 <th class="num">Viand</th>
+                <th class="num">Hs Máq</th>
+                <th>Lugar de Trabajo</th>
                 <th>CCO - AFE'S</th>
                 <th></th>
               </tr>
@@ -278,166 +383,8 @@
     </div>
   </section>
 
-  <!-- ==================== TAB 2: FLOTA Y EQUIPOS ==================== -->
+  <!-- ==================== TAB 2: PLANILLAS DE CERTIFICACIÓN ==================== -->
   <section id="tab-2" class="tab-panel hidden space-y-5">
-    <datalist id="listaSubdistritos">
-      <option value="MADREJONES 25"></option>
-      <option value="MADREJONES 28"></option>
-      <option value="MADREJONES 8"></option>
-      <option value="CAMINO PPAL MADREJONES"></option>
-      <option value="MADREJONES 14 Y 12"></option>
-      <option value="MADREJONES 30"></option>
-      <option value="MADREJONES 12"></option>
-      <option value="MADREJONES 35"></option>
-      <option value="MADREJONES 2"></option>
-      <option value="MADREJONES 14"></option>
-      <option value="CAMINO ADY"></option>
-      <option value="AGAP 1002"></option>
-      <option value="CAMINO PPAL AGG"></option>
-      <option value="PTA CD"></option>
-      <option value="CANTERA DEL 12"></option>
-    </datalist>
-
-    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
-      <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h2 class="text-base font-bold text-slate-900 mb-1">Carga de Horas y Disponibilidad de Equipos</h2>
-        <p class="text-xs text-slate-500 mb-4">Alimenta RESUMEN EQUIPOS AGG / RA, los subdistritos en OBSERVACIONES y RESUMEN CANTIDADES.</p>
-
-        <form id="equipoForm" onsubmit="handleAddEquipo(event)" class="space-y-3.5">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Zona</label>
-              <select id="eZona" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium">
-                <option value="AGG">AGUARAGÜE (RESUMEN EQUIPOS AGG)</option>
-                <option value="RA">RAMOS (RESUMEN EQUIPOS RA)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha</label>
-              <input id="eFecha" type="date" value="2026-09-21" onchange="onFechaChangeEquipo()" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium" />
-            </div>
-          </div>
-
-          <div class="rounded-xl border border-amber-300 bg-amber-50/80 px-3.5 py-2 flex items-center justify-between">
-            <label for="eFeriado" class="flex items-center gap-2 cursor-pointer select-none">
-              <input id="eFeriado" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
-              <span class="text-xs font-bold text-slate-900">¿Es feriado en Argentina?</span>
-            </label>
-            <span class="text-[11px] text-amber-800 font-semibold">Amarillo en hoja</span>
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Equipo / Categoría Contractual</label>
-            <select id="eEquipo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium">
-              <option value="MOTONIVELADORA 670">MOTONIVELADORA 670 (Fijo - Límite 180 hs)</option>
-              <option value="RETROEXCAVADORA (2)">RETROEXCAVADORA (2) (Fijo - Límite 360 hs)</option>
-              <option value="CAMION TRACTOR">CAMION TRACTOR (Fijo - Límite 180 hs)</option>
-              <option value="CAMION VOLCADOR 10M3">CAMION VOLCADOR 10M3 (Fijo - Límite 180 hs)</option>
-              <option value="CARRETON">CARRETON (Fijo - Disponibilidad)</option>
-              <option value="TANQUE REGADOR">TANQUE REGADOR (Fijo - Disponibilidad)</option>
-              <option value="CAMIONETAS 4X4 (3UD)">CAMIONETAS 4X4 (3UD) (Fijo - Disponibilidad)</option>
-              <option value="CAMION LOGISTICA">CAMION LOGISTICA (Fijo - Disponibilidad)</option>
-              <option value="MOTONIVELADORA 770">MOTONIVELADORA 770 (Eventual Op/Sb)</option>
-              <option value="EXCAVADORA CAT 320">EXCAVADORA CAT 320 (Eventual Op/Sb)</option>
-              <option value="EXCAVADORA DOOSAN">EXCAVADORA DOOSAN (Eventual Op/Sb)</option>
-              <option value="RETROEXCAVADORA">RETROEXCAVADORA (Eventual Op/Sb)</option>
-              <option value="VIBROCOMPACTADOR">VIBROCOMPACTADOR (Eventual Op/Sb)</option>
-              <option value="TOPADORA">TOPADORA (Eventual Op/Sb)</option>
-              <option value="CARGADORA">CARGADORA (Eventual Op/Sb)</option>
-              <option value="VOLQUETE">VOLQUETE (Eventual Op/Sb)</option>
-              <option value="CAMIONETA">CAMIONETA (Eventual Disponibilidad)</option>
-              <option value="FLETE EQUIPOS">FLETE EQUIPOS (Servicio)</option>
-              <option value="ABONO MOVITRACK">ABONO MOVITRACK (Otros)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Hs / Cant.</label>
-              <input id="eHoras" type="number" step="0.5" min="0" value="9" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Días Asist.</label>
-              <input id="eDias" type="number" step="1" min="0" max="1" value="1" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-1">Standby (Hs)</label>
-              <input id="eStandby" type="number" step="0.5" min="0" value="0" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs mono" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">CCO - AFE'S</label>
-              <input id="eCco" list="listaCco" type="text" value="Mantenimiento area CD" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Subdistrito</label>
-              <input id="eObs" list="listaSubdistritos" type="text" placeholder="Ej: MADREJONES 12 / PTA CD" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-            </div>
-          </div>
-
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow transition cursor-pointer">
-            + Registrar Movimiento de Equipo
-          </button>
-        </form>
-      </div>
-
-      <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Registro de Equipos</h2>
-            <p class="text-xs text-slate-500">Acumulado por equipo, tope de 180 hs / 360 hs y excedente.</p>
-          </div>
-          <span id="equiposBadgeCount" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">0 registros</span>
-        </div>
-
-        <div class="table-wrap flex-1">
-          <table class="cert-table">
-            <thead>
-              <tr>
-                <th>Zona</th>
-                <th>Fecha</th>
-                <th>Equipo</th>
-                <th class="num">Hs Op.</th>
-                <th class="num">Hs Sb.</th>
-                <th class="num">Día</th>
-                <th>CCO - AFE'S</th>
-                <th>Observación / Subdistrito</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="equiposTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-      <h3 class="text-sm font-bold text-slate-900 mb-3">Control de Umbral Contractual de Equipos Fijos (180 hs / 360 hs)</h3>
-      <div class="table-wrap">
-        <table class="cert-table">
-          <thead>
-            <tr>
-              <th>Equipo Fijo</th>
-              <th class="num">Hs Aguaragüe</th>
-              <th class="num">Hs Ramos</th>
-              <th class="num">Total Hs</th>
-              <th class="num">Tope Base</th>
-              <th class="num">Hasta Tope</th>
-              <th class="num">Superior al Tope</th>
-              <th class="num">% AGG</th>
-              <th class="num">% RA</th>
-            </tr>
-          </thead>
-          <tbody id="equiposUmbralBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 3: PLANILLAS DE CERTIFICACIÓN ==================== -->
-  <section id="tab-3" class="tab-panel hidden space-y-5">
     <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
       <div>
         <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Factores de Actualización (FA) — Celdas Editables G95 y G117</div>
@@ -546,65 +493,172 @@
 <script>
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQDsPbdiaKvIHlWaVC2_ExRkteCryVXegCPK9Yhc7mJcY2_qmKWlbaxxx7TqnWgWGNjg/exec';
 
-const FERIADOS_ARGENTINA = new Set([
-  '2026-01-01', '2026-02-16', '2026-02-17', '2026-03-24',
-  '2026-04-02', '2026-04-03', '2026-05-01', '2026-05-25',
-  '2026-06-15', '2026-06-20', '2026-07-09', '2026-08-17',
-  '2026-10-12', '2026-11-20', '2026-12-08', '2026-12-25'
-]);
-
-const OPERADORES_BASE = [
-  'Montes Jose', 'Mercado Ricardo', 'Cardozo Venancio', 'Chinchila Alicio',
-  'Diaz Jose', 'Escobar Ariel', 'Mercado Luis', 'Perez Ruben',
-  'Gareca Oscar', 'Quiroga Sergio', 'Araoz Victor', 'Agüero Fredy', 'Herrera Jose'
-];
-
-const FUNCIONES_BASE = [
-  'Supervisor general', 'Supervisor', 'MOTONIVELADORA JD 670-G',
-  'MOTONIVELADORA JD 770-G', 'RETROPALA CAT N°1', 'RETROPALA CAT N°2',
-  'EXCAVADORA DOOSAN', 'CAMION TRACTOR IVECO 360', 'FIAT IVECO', 'F 4000', 'TG', 'MECÁNICO'
-];
-
-const CCO_BASE = [
-  'Mantenimiento area CD', 'Mantenimiento area AGGR', 'Mantenimiento area CHN',
-  'Mantenimiento area LO', 'ADY', 'MADREJONES'
+const FERIADOS_ARGENTINA = [
+  '2026-01-01', '2026-02-16', '2026-02-17', '2026-03-24', '2026-04-02',
+  '2026-04-03', '2026-05-01', '2026-05-25', '2026-06-15', '2026-06-20',
+  '2026-07-09', '2026-08-17', '2026-10-12', '2026-11-20', '2026-12-08',
+  '2026-12-25'
 ];
 
 const CONTRATO_ITEMS = [
-  { pos: 1,  grupo: 'ARENAL', tipo: 'personal', unit: 'MES', desc: 'Supervisor General (2) Normal (100%)', puBase: 5648571.65, faKey: 'personal', qAggFn: c => c.supNormAgg, qRaFn: c => c.supNormRa },
-  { pos: 15, grupo: 'ARENAL', tipo: 'personal', unit: 'MES', desc: 'Operarios de Equipos (11)', puBase: 5390402.89, faKey: 'personal', qAggFn: c => c.opNormAgg, qRaFn: c => c.opNormRa },
-  { pos: 2,  grupo: 'ARENAL', tipo: 'personal', unit: 'HS',  desc: 'Horas Extras Maquinistas / Logística 50%', puBase: 36275.09, faKey: 'personal', qAggFn: c => c.op50Agg, qRaFn: c => c.op50Ra },
-  { pos: 3,  grupo: 'ARENAL', tipo: 'personal', unit: 'HS',  desc: 'Horas Extras Maquinistas / Logística 100%', puBase: 47883.72, faKey: 'personal', qAggFn: c => c.op100Agg, qRaFn: c => c.op100Ra },
-  { pos: 4,  grupo: 'ARENAL', tipo: 'personal', unit: 'HS',  desc: 'Horas Extras Supervisor 50%', puBase: 39177.09, faKey: 'personal', qAggFn: c => c.sup50Agg, qRaFn: c => c.sup50Ra },
-  { pos: 5,  grupo: 'ARENAL', tipo: 'personal', unit: 'HS',  desc: 'Horas Extras Supervisor 100%', puBase: 52236.70, faKey: 'personal', qAggFn: c => c.sup100Agg, qRaFn: c => c.sup100Ra },
-  { pos: 6,  grupo: 'ARENAL', tipo: 'personal', unit: 'HS',  desc: 'Horas de Viajes', puBase: 14079.89, faKey: 'personal', qAggFn: c => c.viajeAgg, qRaFn: c => c.viajeRa },
-  { pos: 7,  grupo: 'ARENAL', tipo: 'personal', unit: 'PZA', desc: 'Viandas', puBase: 23916.34, faKey: 'personal', qAggFn: c => c.viandasAgg, qRaFn: c => c.viandasRa },
-  { pos: 8,  grupo: 'ARENAL', tipo: 'personal', unit: 'SER', desc: 'Desarraigo', puBase: 38574.92, faKey: 'personal', qAggFn: () => 0, qRaFn: () => 0 },
+  { pos: '1.1', unit: 'HS', desc: 'Supervisión General / Campo (Hs Totales)', puBase: 24500, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.supNormAgg + c.sup50Agg + c.sup100Agg,
+    qRaFn:  c => c.supNormRa + c.sup50Ra + c.sup100Ra },
+  { pos: '1.2', unit: 'HS', desc: 'Operadores / Choferes / Personal Vial (Hs Totales)', puBase: 19800, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.opNormAgg + c.op50Agg + c.op100Agg,
+    qRaFn:  c => c.opNormRa + c.op50Ra + c.op100Ra },
+  { pos: '1.3', unit: 'HS', desc: 'Horas Extras 50% (Personal)', puBase: 9900, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.sup50Agg + c.op50Agg,
+    qRaFn:  c => c.sup50Ra + c.op50Ra },
+  { pos: '1.4', unit: 'HS', desc: 'Horas Extras 100% (Personal)', puBase: 19800, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.sup100Agg + c.op100Agg,
+    qRaFn:  c => c.sup100Ra + c.op100Ra },
+  { pos: '1.5', unit: 'HS', desc: 'Horas de Viaje', puBase: 11200, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.viajeAgg,
+    qRaFn:  c => c.viajeRa },
+  { pos: '1.6', unit: 'UN', desc: 'Viandas', puBase: 8500, faKey: 'personal', grupo: 'ARENAL',
+    qAggFn: c => c.viandasAgg,
+    qRaFn:  c => c.viandasRa },
+  { pos: '2.1', unit: 'HS', desc: 'Motoniveladora 670 — Hasta Tope 180 hs', puBase: 54000, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.eqHastaAgg['MOTONIVELADORA 670'] || 0,
+    qRaFn:  c => c.eqHastaRa['MOTONIVELADORA 670'] || 0 },
+  { pos: '2.2', unit: 'HS', desc: 'Motoniveladora 670 — Superior a 180 hs', puBase: 48600, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.eqSupAgg['MOTONIVELADORA 670'] || 0,
+    qRaFn:  c => c.eqSupRa['MOTONIVELADORA 670'] || 0 },
+  { pos: '2.3', unit: 'HS', desc: 'Retroexcavadora (2) — Hasta Tope 360 hs', puBase: 42000, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.eqHastaAgg['RETROEXCAVADORA (2)'] || 0,
+    qRaFn:  c => c.eqHastaRa['RETROEXCAVADORA (2)'] || 0 },
+  { pos: '2.4', unit: 'HS', desc: 'Retroexcavadora (2) — Superior a 360 hs', puBase: 37800, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.eqSupAgg['RETROEXCAVADORA (2)'] || 0,
+    qRaFn:  c => c.eqSupRa['RETROEXCAVADORA (2)'] || 0 },
+  { pos: '2.5', unit: 'HS', desc: 'Motoniveladora 770 (Eventual)', puBase: 58500, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.evOpAgg['MOTONIVELADORA 770'] || 0,
+    qRaFn:  c => c.evOpRa['MOTONIVELADORA 770'] || 0 },
+  { pos: '2.6', unit: 'HS', desc: 'Excavadora CAT 320 (Eventual)', puBase: 64000, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.evOpAgg['EXCAVADORA CAT 320'] || 0,
+    qRaFn:  c => c.evOpRa['EXCAVADORA CAT 320'] || 0 },
+  { pos: '2.7', unit: 'HS', desc: 'Excavadora Doosan (Eventual)', puBase: 62000, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.evOpAgg['EXCAVADORA DOOSAN'] || 0,
+    qRaFn:  c => c.evOpRa['EXCAVADORA DOOSAN'] || 0 },
+  { pos: '2.8', unit: 'HS', desc: 'Abono Movitrack / Seguimiento', puBase: 14500, faKey: 'equipos', grupo: 'BSD',
+    qAggFn: c => c.movitrackAgg || 0,
+    qRaFn:  c => c.movitrackRa || 0 }
+];
 
-  { pos: 24, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Fijo por disponibilidad de Motoniveladora 670', puBase: 11746698.94, faKey: 'equipos', qAggFn: c => c.eqDispAgg['MOTONIVELADORA 670'] || 0, qRaFn: c => c.eqDispRa['MOTONIVELADORA 670'] || 0 },
-  { pos: 25, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora horas OP. (0hs a 180hs)', puBase: 58496.14, faKey: 'equipos', qAggFn: c => c.eqHastaAgg['MOTONIVELADORA 670'] || 0, qRaFn: c => c.eqHastaRa['MOTONIVELADORA 670'] || 0 },
-  { pos: 36, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora horas OP. (181hs en adelante)', puBase: 90947.45, faKey: 'equipos', qAggFn: c => c.eqSupAgg['MOTONIVELADORA 670'] || 0, qRaFn: c => c.eqSupRa['MOTONIVELADORA 670'] || 0 },
-  { pos: 26, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Fijo por disponibilidad de Retroexcavadoras (2)', puBase: 11393414.84, faKey: 'equipos', qAggFn: c => c.eqDispAgg['RETROEXCAVADORA (2)'] || 0, qRaFn: c => c.eqDispRa['RETROEXCAVADORA (2)'] || 0 },
-  { pos: 27, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Retroexcavadora horas OP. (0hs a 180hs)', puBase: 24716.72, faKey: 'equipos', qAggFn: c => c.eqHastaAgg['RETROEXCAVADORA (2)'] || 0, qRaFn: c => c.eqHastaRa['RETROEXCAVADORA (2)'] || 0 },
-  { pos: 37, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Retroexcavadora horas OP. (181hs en adelante)', puBase: 36191.24, faKey: 'equipos', qAggFn: c => c.eqSupAgg['RETROEXCAVADORA (2)'] || 0, qRaFn: c => c.eqSupRa['RETROEXCAVADORA (2)'] || 0 },
-  { pos: 28, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Fijo por disponibilidad Camión Tractor', puBase: 4593127.64, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMION TRACTOR'] || 0, qRaFn: c => c.eqDispRa['CAMION TRACTOR'] || 0 },
-  { pos: 29, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Camión Tractor horas OP. (0hs a 180hs)', puBase: 35839.17, faKey: 'equipos', qAggFn: c => c.eqHastaAgg['CAMION TRACTOR'] || 0, qRaFn: c => c.eqHastaRa['CAMION TRACTOR'] || 0 },
-  { pos: 38, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Camión Tractor horas OP. (181hs en adelante)', puBase: 46028.09, faKey: 'equipos', qAggFn: c => c.eqSupAgg['CAMION TRACTOR'] || 0, qRaFn: c => c.eqSupRa['CAMION TRACTOR'] || 0 },
-  { pos: 30, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Fijo por disponibilidad Camión Volcador 10m3', puBase: 7873933.02, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMION VOLCADOR 10M3'] || 0, qRaFn: c => c.eqDispRa['CAMION VOLCADOR 10M3'] || 0 },
-  { pos: 31, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Camión Volquete 6x4 horas OP. (0hs a 180hs)', puBase: 42018.36, faKey: 'equipos', qAggFn: c => c.eqHastaAgg['CAMION VOLCADOR 10M3'] || 0, qRaFn: c => c.eqHastaRa['CAMION VOLCADOR 10M3'] || 0 },
-  { pos: 39, grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Camión Volquete 6x4 horas OP. (181hs en adelante)', puBase: 64493.98, faKey: 'equipos', qAggFn: c => c.eqSupAgg['CAMION VOLCADOR 10M3'] || 0, qRaFn: c => c.eqSupRa['CAMION VOLCADOR 10M3'] || 0 },
-  { pos: 32, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Carretón para Transporte', puBase: 5193277.62, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CARRETON'] || 0, qRaFn: c => c.eqDispRa['CARRETON'] || 0 },
-  { pos: 33, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Tanque Regador', puBase: 4958703.13, faKey: 'equipos', qAggFn: c => c.eqDispAgg['TANQUE REGADOR'] || 0, qRaFn: c => c.eqDispRa['TANQUE REGADOR'] || 0 },
-  { pos: 34, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad de Camionetas 4x4 (3ud)', puBase: 12453267.10, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMIONETAS 4X4 (3UD)'] || 0, qRaFn: c => c.eqDispRa['CAMIONETAS 4X4 (3UD)'] || 0 },
-  { pos: 35, grupo: 'BSD', tipo: 'equipo', unit: 'SER', desc: 'Disponibilidad Camión de Logística', puBase: 5299262.76, faKey: 'equipos', qAggFn: c => c.eqDispAgg['CAMION LOGISTICA'] || 0, qRaFn: c => c.eqDispRa['CAMION LOGISTICA'] || 0 },
-  { pos: 1,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora Tipo Cat 140H hs Op (Eventual)', puBase: 72540.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['MOTONIVELADORA 770'] || 0, qRaFn: c => c.evOpRa['MOTONIVELADORA 770'] || 0 },
-  { pos: 2,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Motoniveladora Tipo Cat 140H hs Sb (Eventual)', puBase: 59820.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['MOTONIVELADORA 770'] || 0, qRaFn: c => c.evSbRa['MOTONIVELADORA 770'] || 0 },
-  { pos: 3,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Tipo Cat 320 hs Op (Eventual)', puBase: 96450.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['EXCAVADORA CAT 320'] || 0, qRaFn: c => c.evOpRa['EXCAVADORA CAT 320'] || 0 },
-  { pos: 4,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Tipo Cat 320 hs Sb (Eventual)', puBase: 78910.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['EXCAVADORA CAT 320'] || 0, qRaFn: c => c.evSbRa['EXCAVADORA CAT 320'] || 0 },
-  { pos: 5,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Doosan 225 hs Op (Eventual)', puBase: 88210.00, faKey: 'equipos', qAggFn: c => c.evOpAgg['EXCAVADORA DOOSAN'] || 0, qRaFn: c => c.evOpRa['EXCAVADORA DOOSAN'] || 0 },
-  { pos: 6,  grupo: 'BSD', tipo: 'equipo', unit: 'HS',  desc: 'Excavadora Doosan 225 hs Sb (Eventual)', puBase: 71540.00, faKey: 'equipos', qAggFn: c => c.evSbAgg['EXCAVADORA DOOSAN'] || 0, qRaFn: c => c.evSbRa['EXCAVADORA DOOSAN'] || 0 },
-  { pos: 19, grupo: 'BSD', tipo: 'equipo', unit: 'MES', desc: 'Disponibilidad por Camioneta (Eventual)', puBase: 3295561.45, faKey: 'equipos', qAggFn: c => c.evDispAgg['CAMIONETA'] || 0, qRaFn: c => c.evDispRa['CAMIONETA'] || 0 },
-  { pos: 48, grupo: 'BSD', tipo: 'equipo', unit: 'MES', desc: 'Abono Movitrack', puBase: 17520.59, faKey: 'equipos', qAggFn: c => c.movitrackAgg || 0, qRaFn: c => c.movitrackRa || 0 }
+const DOTACION_13 = [
+  { nombre: 'MONTES JOSE', contratoBase: 'AGG', cargo: 'Supervisor general', esSupervisor: true },
+  { nombre: 'MERCADO RICARDO ROMELIO', contratoBase: 'AGG', cargo: 'Supervisor', esSupervisor: true },
+  { nombre: 'MERCADO LUIS', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'CARDOZO VENANCIO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'CHINCHILA RUBEN ALICIO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'DIAZ JOSE MARTIN', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'ESCOBAR ARIEL NORBERTO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'PEREZ RUBEN ORLADO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'QUIROGA SERGIO MILAGRO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'HERRERA JOSE', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'GARECA OSCAR BERNARDO', contratoBase: 'AGG', cargo: '', esSupervisor: false },
+  { nombre: 'AGÜERO FREDY', contratoBase: 'RAMOS', cargo: '', esSupervisor: false },
+  { nombre: 'ARAOZ VICTOR', contratoBase: 'RAMOS', cargo: '', esSupervisor: false }
+];
+
+const EQUIPOS_14_LISTA = [
+  'MOTONIVELADORA JD 770-G',
+  'MOTONIVELADORA JD 670-G',
+  'RETROPALA CAT N°1',
+  'RETROPALA CAT N°2',
+  'RETROPALA CAT N°3',
+  'EXCAVADORA DOOSAN',
+  'TOPADORA',
+  'FIAT IVECO',
+  'F 4000',
+  'CAMION TRACTOR IVECO 360',
+  'MECÁNICO',
+  'TG',
+  'EXCAVADORA CAT 320',
+  'EXCAVADORA VOLVO'
+];
+
+const MODALIDAD_EQUIPO_PREDETERMINADA = {
+  'MOTONIVELADORA JD 770-G': 'FIJO',
+  'MOTONIVELADORA JD 670-G': 'EVENTUAL',
+  'RETROPALA CAT N°1': 'FIJO',
+  'RETROPALA CAT N°2': 'FIJO',
+  'RETROPALA CAT N°3': 'EVENTUAL',
+  'EXCAVADORA DOOSAN': 'EVENTUAL',
+  'TOPADORA': 'EVENTUAL',
+  'FIAT IVECO': 'FIJO',
+  'F 4000': 'FIJO',
+  'CAMION TRACTOR IVECO 360': 'FIJO',
+  'MECÁNICO': 'FIJO',
+  'TG': 'FIJO',
+  'EXCAVADORA CAT 320': 'EVENTUAL',
+  'EXCAVADORA VOLVO': 'EVENTUAL'
+};
+
+const ZONA_SUPERVISOR_POR_CCO = {
+  'MANTENIMIENTO AREA CD': 'CAMPO DURAN',
+  'MANTENIMIENTO AREA LO': 'LOMITAS',
+  'MANTENIMIENTO AREA AGG': 'AGG',
+  'MANTENIMIENTO AREA CHN': 'CHN',
+  'MANTENIMIENTO AREA ADY': 'ADY'
+};
+
+const ZONAS_AGG_POR_CCO = {
+  'MANTENIMIENTO AREA CD': [
+    'BADEN CD',
+    'BADEN EL ALGARROBAL CD',
+    'BADEN QUEBRADA SAN ANTONIO',
+    'CANTERA DEL 12',
+    'CD 1003-1004',
+    'CD 1017',
+    'LA ANGOSTURA CD',
+    'P 9 PTA CD',
+    'PTA CD',
+    'PTA DE MEDICION CD',
+    'PZ PM 9',
+    'QUEBRADA DEL 12',
+    'RIEGO CAMINO PPAL CD Y PTA CD',
+    'RIO CARAPARY CD',
+    'TK BALBUENA',
+    'CAMINO PPAL MADREJONES',
+    'MADREJONES 2',
+    'MADREJONES 8',
+    'MADREJONES 12',
+    'MADREJONES 14',
+    'MADREJONES 25',
+    'MADREJONES 28',
+    'MADREJONES 30',
+    'MADREJONES 35'
+  ],
+  'MANTENIMIENTO AREA LO': [
+    'MECHERO LO',
+    'PTA LO',
+    'RIEGO CAMINO PPAL LO'
+  ],
+  'MANTENIMIENTO AREA AGG': [
+    'ACCESO AG 1001',
+    'AGAP 1002',
+    'AP 1002',
+    'CAMINO AGG',
+    'CAMINO PPAL AGG',
+    'GAVIONES AGG',
+    'PTA AGG, AGG 1001'
+  ],
+  'MANTENIMIENTO AREA CHN': [
+    'TOMA DE AGUA CHN'
+  ],
+  'MANTENIMIENTO AREA ADY': [
+    'CAMINO ADY',
+    'LA MONTURA'
+  ]
+};
+
+const ZONAS_RAMOS_LISTA = [
+  'RIO SECO RA',
+  'RA 1003',
+  'CAMINO PPAL RA',
+  'CANTERA RA 1001',
+  'LAS MANDARINAS RA'
 ];
 
 let appState = {
@@ -612,9 +666,31 @@ let appState = {
   faPersonal: 1.4398,
   faEquipos: 1.6539,
   feriadosExtra: [],
+  lugaresPersonalizados: { AGG: {}, RAMOS: [] },
+  equiposPersonalizados: [],
+  modalidadesEquipo: { ...MODALIDAD_EQUIPO_PREDETERMINADA },
   partes: [],
   equipos: []
 };
+
+let toastTimer = null;
+let pendingLugarContrato = null;
+let modalNuevoEquipoMode = false;
+
+function showToast(msg) {
+  const box = document.getElementById('ui-toast');
+  const txt = document.getElementById('ui-toast-msg');
+  if (!box || !txt) return;
+  txt.textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => hideToast(), 3600);
+}
+
+function hideToast() {
+  const box = document.getElementById('ui-toast');
+  if (box) box.classList.add('hidden');
+}
 
 function getAllFeriadosSet() {
   const s = new Set(FERIADOS_ARGENTINA);
@@ -694,22 +770,10 @@ function formatDateAR(iso) {
 }
 
 function switchTab(num) {
-  [1, 2, 3].forEach(i => {
+  [1, 2].forEach(i => {
     document.getElementById(`tab-btn-${i}`).classList.toggle('active', i === num);
     document.getElementById(`tab-${i}`).classList.toggle('hidden', i !== num);
   });
-}
-
-function onZonaChange() {
-  const z = document.getElementById('pZona').value;
-  const badge = document.getElementById('formZonaBadge');
-  if (z === 'AGG') {
-    badge.textContent = 'AGUARAGÜE';
-    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full badge-agg';
-  } else {
-    badge.textContent = 'RAMOS';
-    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full badge-ra';
-  }
 }
 
 function updatePeriodo(val) {
@@ -727,39 +791,373 @@ function updateFA() {
 }
 
 function populateDatalists() {
-  document.getElementById('listaOperarios').innerHTML = OPERADORES_BASE.map(o => `<option value="${o}">`).join('');
-  document.getElementById('listaFunciones').innerHTML = FUNCIONES_BASE.map(f => `<option value="${f}">`).join('');
-  document.getElementById('listaCco').innerHTML = CCO_BASE.map(c => `<option value="${c}">`).join('');
+  const pSel = document.getElementById('pPersonalSelect');
+  if (pSel) {
+    pSel.innerHTML = '<option value="">— Seleccionar persona —</option>' + DOTACION_13.map((d, i) => {
+      const etiqueta = d.esSupervisor ? `${d.nombre} — ${d.cargo}` : d.nombre;
+      return `<option value="${i}">${etiqueta}</option>`;
+    }).join('');
+  }
+
+  refreshEquiposSelect();
+  refreshLugaresSelect();
+  actualizarVistaSupervisorLugar();
+}
+
+function getTodosLosEquipos() {
+  const extras = Array.isArray(appState.equiposPersonalizados) ? appState.equiposPersonalizados : [];
+  return Array.from(new Set([...EQUIPOS_14_LISTA, ...extras]));
+}
+
+function getModalidadPredeterminadaEquipo(nombreEquipo) {
+  if (!nombreEquipo) return 'FIJO';
+  if (appState.modalidadesEquipo && (appState.modalidadesEquipo[nombreEquipo] === 'FIJO' || appState.modalidadesEquipo[nombreEquipo] === 'EVENTUAL')) {
+    return appState.modalidadesEquipo[nombreEquipo];
+  }
+  return MODALIDAD_EQUIPO_PREDETERMINADA[nombreEquipo] || 'FIJO';
+}
+
+function refreshEquiposSelect(selectedValue) {
+  const eqSel = document.getElementById('pEquipoSelect');
+  if (!eqSel) return;
+  const prev = selectedValue !== undefined ? selectedValue : eqSel.value;
+  const lista = getTodosLosEquipos();
+  eqSel.innerHTML = '<option value="">— Seleccionar equipo —</option>' + lista.map(eq => {
+    return `<option value="${eq}">${eq}</option>`;
+  }).join('');
+  if (prev && lista.includes(prev)) {
+    eqSel.value = prev;
+  }
+  onEquipoChange(true);
+}
+
+function onEquipoChange(actualizarDesdePredeterminado = true) {
+  const eqSel = document.getElementById('pEquipoSelect');
+  const tipoSel = document.getElementById('pTipoEquipo');
+  if (!eqSel || !tipoSel) return;
+  const eqNombre = eqSel.value;
+  if (!eqNombre) {
+    onTipoEquipoChange();
+    return;
+  }
+  if (actualizarDesdePredeterminado) {
+    tipoSel.value = getModalidadPredeterminadaEquipo(eqNombre);
+  }
+  onTipoEquipoChange();
+}
+
+function onTipoEquipoChange() {
+  const eqSel = document.getElementById('pEquipoSelect');
+  const tipoSel = document.getElementById('pTipoEquipo');
+  const badge = document.getElementById('pTipoEquipoBadge');
+  if (!tipoSel || !badge) return;
+
+  const eqNombre = eqSel ? eqSel.value : '';
+  const modalidad = tipoSel.value === 'EVENTUAL' ? 'EVENTUAL' : 'FIJO';
+
+  if (badge) {
+    if (modalidad === 'EVENTUAL') {
+      badge.textContent = eqNombre ? `EVENTUAL (${eqNombre})` : 'Certifica como EVENTUAL';
+      badge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-center';
+    } else {
+      badge.textContent = eqNombre ? `FIJO (${eqNombre})` : 'Certifica como FIJO';
+      badge.className = 'text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-blue-100 text-blue-900 border border-blue-200 text-center';
+    }
+  }
+}
+
+function abrirModalNuevoEquipo() {
+  modalNuevoEquipoMode = true;
+  document.getElementById('modal-lugar-titulo').textContent = 'Agregar equipo nuevo';
+  document.getElementById('modal-lugar-sub').textContent = 'Si el equipo no está en el listado, podés darlo de alta y definir si es FIJO o EVENTUAL.';
+  const lbl = document.querySelector('#modal-lugar form label');
+  const inp = document.getElementById('modal-lugar-input');
+  if (lbl) lbl.textContent = 'Nombre del equipo';
+  inp.value = '';
+  inp.placeholder = 'Ej: VIBROCOMPACTADOR BOMAG o CAMION GRUA';
+  document.getElementById('modal-lugar').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function getPersonaSeleccionada() {
+  const sel = document.getElementById('pPersonalSelect');
+  if (!sel || sel.value === '') return null;
+  return DOTACION_13[Number(sel.value)] || null;
+}
+
+function getZonaSupervisorPorCco(cco) {
+  return ZONA_SUPERVISOR_POR_CCO[cco] || 'CAMPO DURAN';
+}
+
+function actualizarVistaSupervisorLugar() {
+  const per = getPersonaSeleccionada();
+  const contrato = document.getElementById('pContrato') ? document.getElementById('pContrato').value : 'AGG';
+  const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+  const lugarAggWrap = document.getElementById('lugarAggWrap');
+  const supZonaBox = document.getElementById('supervisorZonaCcoBox');
+  const supZonaTxt = document.getElementById('pSupervisorZonaCcoTexto');
+
+  const esSupAgg = Boolean(per && per.esSupervisor && contrato === 'AGG');
+  if (lugarAggWrap) lugarAggWrap.classList.toggle('hidden', esSupAgg);
+  if (supZonaBox) supZonaBox.classList.toggle('hidden', !esSupAgg);
+  if (supZonaTxt) supZonaTxt.textContent = getZonaSupervisorPorCco(cco);
+}
+
+function onCcoAggChange() {
+  refreshLugaresSelect();
+  actualizarVistaSupervisorLugar();
+}
+
+function onPersonalChange() {
+  const per = getPersonaSeleccionada();
+  const rolInfo = document.getElementById('pRolInfo');
+  const supBox = document.getElementById('supervisorEquipoBox');
+  const supChk = document.getElementById('pSupOperoEquipo');
+  const eqWrap = document.getElementById('equipoSelectorWrap');
+  const eqSel = document.getElementById('pEquipoSelect');
+  const cSel = document.getElementById('pContrato');
+
+  if (!per) {
+    rolInfo.textContent = '';
+    supBox.classList.add('hidden');
+    supChk.checked = false;
+    eqWrap.classList.remove('hidden');
+    actualizarVistaSupervisorLugar();
+    return;
+  }
+
+  rolInfo.textContent = per.esSupervisor ? `${per.cargo} · Contrato base: ${per.contratoBase}` : `Contrato base: ${per.contratoBase}`;
+  if (cSel) {
+    cSel.value = per.contratoBase;
+    onContratoChange();
+  }
+
+  if (per.esSupervisor) {
+    supBox.classList.remove('hidden');
+    supChk.checked = false;
+    eqWrap.classList.add('hidden');
+    eqSel.value = '';
+    eqSel.required = false;
+  } else {
+    supBox.classList.add('hidden');
+    supChk.checked = false;
+    eqWrap.classList.remove('hidden');
+    eqSel.required = false;
+  }
+  actualizarVistaSupervisorLugar();
+}
+
+function onSupervisorToggleEquipo() {
+  const checked = document.getElementById('pSupOperoEquipo').checked;
+  const eqWrap = document.getElementById('equipoSelectorWrap');
+  const eqSel = document.getElementById('pEquipoSelect');
+  if (checked) {
+    eqWrap.classList.remove('hidden');
+    eqSel.required = true;
+  } else {
+    eqWrap.classList.add('hidden');
+    eqSel.value = '';
+    eqSel.required = false;
+  }
+}
+
+function onContratoChange() {
+  const contrato = document.getElementById('pContrato').value;
+  const badge = document.getElementById('formZonaBadge');
+  const bAgg = document.getElementById('bloqueAGG');
+  const bRa = document.getElementById('bloqueRAMOS');
+
+  if (contrato === 'RAMOS') {
+    badge.textContent = 'RAMOS';
+    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full badge-ra';
+    bAgg.classList.add('hidden');
+    bRa.classList.remove('hidden');
+  } else {
+    badge.textContent = 'AGUARAGÜE';
+    badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full badge-agg';
+    bAgg.classList.remove('hidden');
+    bRa.classList.add('hidden');
+  }
+  refreshLugaresSelect();
+  actualizarVistaSupervisorLugar();
+}
+
+function getLugaresDisponibles(contrato, cco) {
+  if (!appState.lugaresPersonalizados) {
+    appState.lugaresPersonalizados = { AGG: {}, RAMOS: [] };
+  }
+  if (contrato === 'RAMOS') {
+    const extraRa = Array.isArray(appState.lugaresPersonalizados.RAMOS) ? appState.lugaresPersonalizados.RAMOS : [];
+    return Array.from(new Set([...ZONAS_RAMOS_LISTA, ...extraRa]));
+  }
+  const baseCco = ZONAS_AGG_POR_CCO[cco] || [];
+  const extraCco = (appState.lugaresPersonalizados.AGG && appState.lugaresPersonalizados.AGG[cco]) || [];
+  return Array.from(new Set([...baseCco, ...extraCco]));
+}
+
+function refreshLugaresSelect(selectedValue) {
+  const contrato = document.getElementById('pContrato').value;
+  if (contrato === 'RAMOS') {
+    const selRa = document.getElementById('pLugarRamos');
+    if (!selRa) return;
+    const prev = selectedValue || selRa.value;
+    const opts = getLugaresDisponibles('RAMOS', 'MANTENIMIENTO AREA RA');
+    selRa.innerHTML = opts.map(z => `<option value="${z}">${z}</option>`).join('');
+    if (prev && opts.includes(prev)) selRa.value = prev;
+  } else {
+    const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+    const selAgg = document.getElementById('pLugarAgg');
+    if (!selAgg) return;
+    const prev = selectedValue || selAgg.value;
+    const opts = getLugaresDisponibles('AGG', cco);
+    selAgg.innerHTML = opts.map(z => `<option value="${z}">${z}</option>`).join('');
+    if (prev && opts.includes(prev)) selAgg.value = prev;
+  }
+}
+
+function agregarLugarTrabajo(contrato) {
+  modalNuevoEquipoMode = false;
+  pendingLugarContrato = contrato;
+  const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+  const lbl = document.querySelector('#modal-lugar form label');
+  const inp = document.getElementById('modal-lugar-input');
+  if (lbl) lbl.textContent = 'Nombre del lugar / pozo / locación';
+  document.getElementById('modal-lugar-titulo').textContent = `Agregar lugar de trabajo (${contrato})`;
+  document.getElementById('modal-lugar-sub').textContent = contrato === 'RAMOS'
+    ? 'Se agregará a la lista de lugares de RAMOS (MANTENIMIENTO AREA RA).'
+    : `Se agregará al CCO seleccionado: ${cco}.`;
+  inp.value = '';
+  inp.placeholder = 'Ej: POZO CD 1045 o CANTERA NORTE';
+  document.getElementById('modal-lugar').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 40);
+}
+
+function closeLugarModal() {
+  modalNuevoEquipoMode = false;
+  pendingLugarContrato = null;
+  document.getElementById('modal-lugar').classList.add('hidden');
+}
+
+function submitLugarModal(ev) {
+  ev.preventDefault();
+  const raw = document.getElementById('modal-lugar-input').value;
+  const limpio = String(raw || '').trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!limpio) return;
+
+  if (modalNuevoEquipoMode) {
+    if (!Array.isArray(appState.equiposPersonalizados)) appState.equiposPersonalizados = [];
+    if (!appState.equiposPersonalizados.includes(limpio) && !EQUIPOS_14_LISTA.includes(limpio)) {
+      appState.equiposPersonalizados.push(limpio);
+    }
+
+    refreshEquiposSelect(limpio);
+    const eqSel = document.getElementById('pEquipoSelect');
+    if (eqSel) {
+      eqSel.value = limpio;
+      onEquipoChange(true);
+    }
+    closeLugarModal();
+    saveLocal();
+    pushToGoogleSheet(false, null);
+    showToast(`Equipo "${limpio}" agregado. Seleccioná si es FIJO o EVENTUAL.`);
+    return;
+  }
+
+  const contrato = pendingLugarContrato || document.getElementById('pContrato').value;
+  if (!appState.lugaresPersonalizados) {
+    appState.lugaresPersonalizados = { AGG: {}, RAMOS: [] };
+  }
+  if (contrato === 'RAMOS') {
+    if (!Array.isArray(appState.lugaresPersonalizados.RAMOS)) appState.lugaresPersonalizados.RAMOS = [];
+    if (!appState.lugaresPersonalizados.RAMOS.includes(limpio) && !ZONAS_RAMOS_LISTA.includes(limpio)) {
+      appState.lugaresPersonalizados.RAMOS.push(limpio);
+    }
+    refreshLugaresSelect(limpio);
+    document.getElementById('pLugarRamos').value = limpio;
+  } else {
+    const cco = document.getElementById('pCcoAgg').value;
+    if (!appState.lugaresPersonalizados.AGG) appState.lugaresPersonalizados.AGG = {};
+    if (!Array.isArray(appState.lugaresPersonalizados.AGG[cco])) appState.lugaresPersonalizados.AGG[cco] = [];
+    const base = ZONAS_AGG_POR_CCO[cco] || [];
+    if (!appState.lugaresPersonalizados.AGG[cco].includes(limpio) && !base.includes(limpio)) {
+      appState.lugaresPersonalizados.AGG[cco].push(limpio);
+    }
+    refreshLugaresSelect(limpio);
+    document.getElementById('pLugarAgg').value = limpio;
+  }
+
+  closeLugarModal();
+  saveLocal();
+  pushToGoogleSheet(false, null);
+  showToast(`Lugar "${limpio}" agregado a ${contrato}.`);
 }
 
 function handleAddParte(ev) {
   ev.preventDefault();
+  const per = getPersonaSeleccionada();
+  if (!per) {
+    showToast('Seleccioná una persona de la dotación.');
+    return;
+  }
+
+  const contrato = document.getElementById('pContrato').value;
+  const zona = contrato === 'RAMOS' ? 'RA' : 'AGG';
   const fecha = document.getElementById('pFecha').value;
   const esFeriado = document.getElementById('pFeriado').checked;
   if (esFeriado && fecha && !appState.feriadosExtra.includes(fecha)) {
     appState.feriadosExtra.push(fecha);
   }
+
+  const supOpero = per.esSupervisor && document.getElementById('pSupOperoEquipo').checked;
+  const eqElegido = document.getElementById('pEquipoSelect').value.trim();
+  const tipoEquipo = document.getElementById('pTipoEquipo') ? document.getElementById('pTipoEquipo').value : 'FIJO';
+  if (per.esSupervisor && supOpero && !eqElegido) {
+    showToast('Seleccioná el equipo operado por el supervisor.');
+    return;
+  }
+
+  const funcionFinal = per.esSupervisor
+    ? (supOpero && eqElegido ? `${per.cargo} (${tipoEquipo} - ${eqElegido})` : per.cargo)
+    : (eqElegido ? `${eqElegido} (${tipoEquipo})` : per.nombre);
+
+  const ccoFinal = contrato === 'RAMOS'
+    ? 'MANTENIMIENTO AREA RA'
+    : document.getElementById('pCcoAgg').value;
+
+  const lugarFinal = contrato === 'RAMOS'
+    ? document.getElementById('pLugarRamos').value
+    : (per.esSupervisor ? getZonaSupervisorPorCco(ccoFinal) : document.getElementById('pLugarAgg').value);
+
+  const hsMaqInput = parseFloat(document.getElementById('pHsMaq').value) || 0;
+  const hsMaqFinal = (per.esSupervisor && !supOpero) ? 0 : hsMaqInput;
+
   const parte = {
     id: Date.now() + Math.random(),
-    zona: document.getElementById('pZona').value,
+    zona,
+    contrato,
     fecha,
     esFeriado,
-    operario: document.getElementById('pOperario').value.trim() || 'Operario',
-    funcion: document.getElementById('pFuncion').value.trim() || 'Operador',
+    operario: per.nombre,
+    esSupervisor: per.esSupervisor,
+    operoEquipo: per.esSupervisor ? supOpero : Boolean(eqElegido),
+    equipoOperado: eqElegido,
+    tipoEquipo: (per.esSupervisor && !supOpero) ? '' : tipoEquipo,
+    funcion: funcionFinal,
     hsNorm: parseFloat(document.getElementById('pHsNorm').value) || 0,
     hs50: parseFloat(document.getElementById('pHs50').value) || 0,
     hs100: parseFloat(document.getElementById('pHs100').value) || 0,
     viaje: parseFloat(document.getElementById('pViaje').value) || 0,
     viandas: parseFloat(document.getElementById('pViandas').value) || 0,
-    lugar: document.getElementById('pLugar').value.trim() || 'CAMPO DURAN',
-    cco: document.getElementById('pCco').value.trim() || 'Mantenimiento area CD',
-    hsMaq: parseFloat(document.getElementById('pHsMaq').value) || 0,
-    trabajo: document.getElementById('pTrabajo').value.trim() || 'OPERACION Y MANTENIMIENTO'
+    lugar: lugarFinal,
+    cco: ccoFinal,
+    hsMaq: hsMaqFinal,
+    trabajo: lugarFinal
   };
   appState.partes.push(parte);
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
+  showToast(`Parte agregado para ${per.nombre} (${zona}).`);
 }
 
 function deleteParte(id) {
@@ -767,46 +1165,15 @@ function deleteParte(id) {
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
+  showToast('Parte diario eliminado.');
 }
 
 function clearPartesConfirm() {
-  if (!confirm('¿Borrar todos los partes diarios cargados?')) return;
   appState.partes = [];
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
-}
-
-function handleAddEquipo(ev) {
-  ev.preventDefault();
-  const fecha = document.getElementById('eFecha').value;
-  const esFeriado = document.getElementById('eFeriado').checked;
-  if (esFeriado && fecha && !appState.feriadosExtra.includes(fecha)) {
-    appState.feriadosExtra.push(fecha);
-  }
-  const eq = {
-    id: Date.now() + Math.random(),
-    zona: document.getElementById('eZona').value,
-    fecha,
-    esFeriado,
-    equipo: document.getElementById('eEquipo').value,
-    horas: parseFloat(document.getElementById('eHoras').value) || 0,
-    standby: parseFloat(document.getElementById('eStandby').value) || 0,
-    dias: parseFloat(document.getElementById('eDias').value) || 0,
-    cco: document.getElementById('eCco').value.trim() || 'Mantenimiento area CD',
-    obs: (document.getElementById('eObs').value.trim() || 'OPERACION').toUpperCase()
-  };
-  appState.equipos.push(eq);
-  saveLocal();
-  recalculateAndRender();
-  pushToGoogleSheet(false, null);
-}
-
-function deleteEquipo(id) {
-  appState.equipos = appState.equipos.filter(e => e.id !== id);
-  saveLocal();
-  recalculateAndRender();
-  pushToGoogleSheet(false, null);
+  showToast('Partes diarios limpiados.');
 }
 
 function computeConsolidated() {
@@ -938,7 +1305,6 @@ function computeConsolidated() {
 function recalculateAndRender() {
   const c = computeConsolidated();
   renderPartesTable();
-  renderEquiposTable(c.umbrales);
   renderPlanillas(c);
   updateKPIs(c);
 }
@@ -950,7 +1316,7 @@ function renderPartesTable() {
 
   const tbody = document.getElementById('partesTableBody');
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="12" class="text-center text-slate-400 py-6">Sin partes diarios cargados. Usa el formulario o haz clic en "Cargar Demo".</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="14" class="text-center text-slate-400 py-6">Sin partes diarios cargados. Usa el formulario o haz clic en "Cargar Demo".</td></tr>`;
     return;
   }
 
@@ -975,59 +1341,14 @@ function renderPartesTable() {
       <td class="num">${fmtNum(p.hs100, 1)}</td>
       <td class="num">${fmtNum(p.viaje, 1)}</td>
       <td class="num">${fmtNum(p.viandas, 0)}</td>
+      <td class="num">${fmtNum(p.hsMaq, 1)}</td>
+      <td class="text-[11px] font-medium">${p.lugar || p.trabajo || ''}</td>
       <td class="text-[11px]">${p.cco}</td>
       <td class="text-center">
         <button onclick="deleteParte(${p.id})" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-1.5 cursor-pointer" title="Eliminar">✕</button>
       </td>
     </tr>`;
   }).join('');
-}
-
-function renderEquiposTable(umbrales) {
-  document.getElementById('equiposBadgeCount').textContent = `${appState.equipos.length} registros`;
-  const tbody = document.getElementById('equiposTableBody');
-
-  if (!appState.equipos.length) {
-    tbody.innerHTML = `<tr><td colspan="9" class="text-center text-slate-400 py-6">Sin registros de equipos cargados.</td></tr>`;
-  } else {
-    tbody.innerHTML = appState.equipos.map(e => {
-      const st = getDateStatus(e.fecha);
-      const isHoliday = Boolean(e.esFeriado || st.isHoliday);
-      const isWeekend = !isHoliday && st.isWeekend;
-      const rowCls = isHoliday ? 'row-holiday' : (isWeekend ? 'row-weekend' : '');
-      const zBadge = e.zona === 'AGG'
-        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-agg">AGG</span>`
-        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold badge-ra">RA</span>`;
-
-      return `<tr class="${rowCls}">
-        <td>${zBadge}</td>
-        <td class="mono whitespace-nowrap">${formatDateAR(e.fecha)}</td>
-        <td class="font-semibold whitespace-nowrap">${e.equipo}</td>
-        <td class="num">${fmtNum(e.horas, 1)}</td>
-        <td class="num">${fmtNum(e.standby, 1)}</td>
-        <td class="num">${fmtNum(e.dias, 0)}</td>
-        <td class="text-[11px]">${e.cco}</td>
-        <td class="text-[11px] font-medium">${e.obs}</td>
-        <td class="text-center">
-          <button onclick="deleteEquipo(${e.id})" class="text-rose-600 hover:text-rose-800 font-bold text-xs px-1.5 cursor-pointer">✕</button>
-        </td>
-      </tr>`;
-    }).join('');
-  }
-
-  document.getElementById('equiposUmbralBody').innerHTML = umbrales.map(u => `
-    <tr>
-      <td class="font-semibold">${u.name}</td>
-      <td class="num">${fmtNum(u.hAgg, 1)}</td>
-      <td class="num">${fmtNum(u.hRa, 1)}</td>
-      <td class="num font-bold">${fmtNum(u.tot, 1)}</td>
-      <td class="num">${u.cap < 9000 ? u.cap : 'Disp.'}</td>
-      <td class="num">${fmtNum(u.hasta, 1)}</td>
-      <td class="num ${u.sup > 0 ? 'text-amber-700 font-bold' : ''}">${fmtNum(u.sup, 1)}</td>
-      <td class="num">${fmtNum(u.pctAgg * 100, 1)}%</td>
-      <td class="num">${fmtNum(u.pctRa * 100, 1)}%</td>
-    </tr>
-  `).join('');
 }
 
 function renderPlanillas(c) {
@@ -1057,10 +1378,10 @@ function renderPlanillas(c) {
       <td class="font-medium">${item.desc}</td>
       <td class="num text-slate-500">${fmtMoney(item.puBase)}</td>
       <td class="num font-semibold text-blue-700">${fmtMoney(puAct)}</td>
-      <td class="num bg-emerald-50/50">${fmtNum(qAgg, 2)}</td>
-      <td class="num bg-emerald-50/50">${fmtMoney(impAgg)}</td>
-      <td class="num bg-orange-50/50">${fmtNum(qRa, 2)}</td>
-      <td class="num bg-orange-50/50">${fmtMoney(impRa)}</td>
+      <td class="num bg-blue-50/50">${fmtNum(qAgg, 2)}</td>
+      <td class="num bg-blue-50/50">${fmtMoney(impAgg)}</td>
+      <td class="num bg-red-50/50">${fmtNum(qRa, 2)}</td>
+      <td class="num bg-red-50/50">${fmtMoney(impRa)}</td>
       <td class="num font-bold">${fmtNum(qTot, 2)}</td>
       <td class="num font-bold text-slate-900">${fmtMoney(impTot)}</td>
     </tr>`;
@@ -1073,17 +1394,17 @@ function renderPlanillas(c) {
   const footerHtml = `
     <tr class="bg-slate-100 font-bold">
       <td colspan="6" class="text-right">TOTAL EL ARENAL (Personal)</td>
-      <td class="num bg-emerald-100/70">${fmtMoney(arenalAgg)}</td>
-      <td class="bg-orange-100/70"></td>
-      <td class="num bg-orange-100/70">${fmtMoney(arenalRa)}</td>
+      <td class="num bg-blue-100/70">${fmtMoney(arenalAgg)}</td>
+      <td class="bg-red-100/70"></td>
+      <td class="num bg-red-100/70">${fmtMoney(arenalRa)}</td>
       <td></td>
       <td class="num text-slate-900">${fmtMoney(arenalTot)}</td>
     </tr>
     <tr class="bg-blue-50 font-bold">
       <td colspan="6" class="text-right">TOTAL BSD INGENIERÍA (Equipos y Servicios)</td>
-      <td class="num bg-emerald-100/70">${fmtMoney(bsdAgg)}</td>
-      <td class="bg-orange-100/70"></td>
-      <td class="num bg-orange-100/70">${fmtMoney(bsdRa)}</td>
+      <td class="num bg-blue-100/70">${fmtMoney(bsdAgg)}</td>
+      <td class="bg-red-100/70"></td>
+      <td class="num bg-red-100/70">${fmtMoney(bsdRa)}</td>
       <td></td>
       <td class="num text-blue-800">${fmtMoney(bsdTot)}</td>
     </tr>
@@ -1165,22 +1486,23 @@ function updateKPIs(c) {
 function loadDemoData() {
   appState.feriadosExtra = ['2026-10-12'];
   appState.partes = [
-    { id: 101, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, operario: 'Montes Jose', funcion: 'Supervisor general', hsNorm: 9, hs50: 1, hs100: 0, viaje: 2, viandas: 1, lugar: 'CAMPO DURAN', cco: 'Mantenimiento area CD', hsMaq: 0, trabajo: 'SUPERVISION GENERAL' },
-    { id: 102, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, operario: 'Araoz Victor', funcion: 'MOTONIVELADORA JD 670-G', hsNorm: 0, hs50: 4, hs100: 4, viaje: 2, viandas: 1, lugar: 'AGUARAGUE', cco: 'Mantenimiento area AGGR', hsMaq: 8, trabajo: 'PERFILADO SABADO' },
-    { id: 103, zona: 'AGG', fecha: '2026-09-27', esFeriado: false, operario: 'Quiroga Sergio', funcion: 'EXCAVADORA DOOSAN', hsNorm: 0, hs50: 0, hs100: 8, viaje: 2, viandas: 1, lugar: 'CHANGO NORTE', cco: 'Mantenimiento area CHN', hsMaq: 8, trabajo: 'GUARDIA DOMINGO' },
-    { id: 104, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  operario: 'Chinchila Alicio', funcion: 'MOTONIVELADORA JD 770-G', hsNorm: 0, hs50: 0, hs100: 9, viaje: 2, viandas: 1, lugar: 'CAMPO DURAN', cco: 'Mantenimiento area CD', hsMaq: 9, trabajo: 'FERIADO NACIONAL ARGENTINA' },
-    { id: 105, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, operario: 'Perez Ruben', funcion: 'RETROPALA CAT N°1', hsNorm: 9, hs50: 1, hs100: 0, viaje: 1.5, viandas: 1, lugar: 'RAMOS', cco: 'MADREJONES', hsMaq: 9, trabajo: 'LIMPIEZA CUNETA RAMOS' }
+    { id: 101, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, operario: 'MONTES JOSE', funcion: 'Supervisor general', hsNorm: 9, hs50: 1, hs100: 0, viaje: 2, viandas: 1, lugar: 'PTA CD', cco: 'MANTENIMIENTO AREA CD', hsMaq: 0, trabajo: 'SUPERVISION GENERAL' },
+    { id: 102, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, operario: 'MERCADO LUIS', funcion: 'MOTONIVELADORA JD 670-G', hsNorm: 0, hs50: 4, hs100: 4, viaje: 2, viandas: 1, lugar: 'CAMINO AGG', cco: 'MANTENIMIENTO AREA AGG', hsMaq: 8, trabajo: 'PERFILADO SABADO' },
+    { id: 103, zona: 'AGG', fecha: '2026-09-27', esFeriado: false, operario: 'QUIROGA SERGIO MILAGRO', funcion: 'EXCAVADORA DOOSAN', hsNorm: 0, hs50: 0, hs100: 8, viaje: 2, viandas: 1, lugar: 'TOMA DE AGUA CHN', cco: 'MANTENIMIENTO AREA CHN', hsMaq: 8, trabajo: 'GUARDIA DOMINGO' },
+    { id: 104, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  operario: 'CHINCHILA RUBEN ALICIO', funcion: 'MOTONIVELADORA JD 770-G', hsNorm: 0, hs50: 0, hs100: 9, viaje: 2, viandas: 1, lugar: 'MADREJONES 25', cco: 'MANTENIMIENTO AREA CD', hsMaq: 9, trabajo: 'FERIADO NACIONAL ARGENTINA' },
+    { id: 105, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, operario: 'AGÜERO FREDY', funcion: 'RETROPALA CAT N°1', hsNorm: 9, hs50: 1, hs100: 0, viaje: 1.5, viandas: 1, lugar: 'RIO SECO RA', cco: 'MANTENIMIENTO AREA RA', hsMaq: 9, trabajo: 'LIMPIEZA CUNETA RAMOS' }
   ];
   appState.equipos = [
-    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 9, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'MADREJONES 12' },
-    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 316, standby: 0, dias: 1, cco: 'Mantenimiento area AGGR', obs: 'CAMINO PPAL MADREJONES' },
-    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'MOTONIVELADORA 770', horas: 133, standby: 0, dias: 1, cco: 'Mantenimiento area CD', obs: 'MADREJONES 25' },
-    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 61, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'MADREJONES 8' },
-    { id: 205, zona: 'RA',  fecha: '2026-09-23', esFeriado: false, equipo: 'ABONO MOVITRACK', horas: 7, standby: 0, dias: 1, cco: 'MADREJONES', obs: 'MADREJONES 14' }
+    { id: 201, zona: 'AGG', fecha: '2026-09-21', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 9, standby: 0, dias: 1, cco: 'MANTENIMIENTO AREA CD', obs: 'MADREJONES 12' },
+    { id: 202, zona: 'AGG', fecha: '2026-09-26', esFeriado: false, equipo: 'RETROEXCAVADORA (2)', horas: 316, standby: 0, dias: 1, cco: 'MANTENIMIENTO AREA AGG', obs: 'CAMINO PPAL MADREJONES' },
+    { id: 203, zona: 'AGG', fecha: '2026-10-12', esFeriado: true,  equipo: 'MOTONIVELADORA 770', horas: 133, standby: 0, dias: 1, cco: 'MANTENIMIENTO AREA CD', obs: 'MADREJONES 25' },
+    { id: 204, zona: 'RA',  fecha: '2026-09-22', esFeriado: false, equipo: 'MOTONIVELADORA 670', horas: 61, standby: 0, dias: 1, cco: 'MANTENIMIENTO AREA RA', obs: 'MADREJONES 8' },
+    { id: 205, zona: 'RA',  fecha: '2026-09-23', esFeriado: false, equipo: 'ABONO MOVITRACK', horas: 7, standby: 0, dias: 1, cco: 'MANTENIMIENTO AREA RA', obs: 'MADREJONES 14' }
   ];
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(false, null);
+  showToast('Datos de demostración cargados.');
 }
 
 function inferirDistritoDesdeObs_(obs, zona) {
@@ -1207,10 +1529,11 @@ function buildSheetsPayload() {
     rows.push(headersPersonal);
     const list = appState.partes.filter(p => p.zona === zona);
     list.forEach(p => {
+      const lugarVal = p.lugar || p.trabajo || '';
       rows.push([
         p.fecha, p.operario, p.funcion, p.hsNorm, p.hs50,
-        p.hs100, p.viaje, p.viandas, p.lugar, p.cco,
-        (p.hsNorm || 0) + (p.hs50 || 0) + (p.hs100 || 0), 0, p.hsMaq, p.trabajo
+        p.hs100, p.viaje, p.viandas, lugarVal, p.cco,
+        (p.hsNorm || 0) + (p.hs50 || 0) + (p.hs100 || 0), 0, p.hsMaq, lugarVal
       ]);
     });
     return rows;
@@ -1288,6 +1611,13 @@ async function syncFromGoogleSheet(showAlert) {
       if (data.hasData && data.state) {
         appState = { ...appState, ...data.state };
       }
+      if (data.lugaresPersonalizados && typeof data.lugaresPersonalizados === 'object') {
+        appState.lugaresPersonalizados = {
+          AGG: { ...((appState.lugaresPersonalizados && appState.lugaresPersonalizados.AGG) || {}), ...(data.lugaresPersonalizados.AGG || {}) },
+          RAMOS: Array.from(new Set([...((appState.lugaresPersonalizados && appState.lugaresPersonalizados.RAMOS) || []), ...(data.lugaresPersonalizados.RAMOS || [])]))
+        };
+      }
+      refreshLugaresSelect();
       if (Array.isArray(data.feriadosExtra)) {
         appState.feriadosExtra = Array.from(new Set([...(appState.feriadosExtra || []), ...data.feriadosExtra]));
       }
@@ -1300,13 +1630,13 @@ async function syncFromGoogleSheet(showAlert) {
       saveLocal();
       recalculateAndRender();
       setSyncBadge('Sheet sincronizado', 'ok');
-      if (showAlert) alert('Datos cargados desde Google Sheet.');
+      if (showAlert) showToast('Datos cargados desde Google Sheet.');
     } else {
       setSyncBadge('Sheet sin datos aún', 'warn');
     }
   } catch (err) {
     setSyncBadge('Modo offline / local', 'err');
-    if (showAlert) alert('No se pudo leer el Google Sheet en este momento. Se muestran los datos locales.');
+    if (showAlert) showToast('No se pudo leer el Google Sheet en este momento. Se muestran los datos locales.');
   }
 }
 
@@ -1323,6 +1653,7 @@ async function pushToGoogleSheet(showAlert, actionName) {
       incluirRamos: false,
       state: appState,
       feriados: Array.from(getAllFeriadosSet()),
+      lugaresPersonalizados: appState.lugaresPersonalizados || { AGG: {}, RAMOS: [] },
       sheets: buildSheetsPayload()
     };
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -1335,20 +1666,20 @@ async function pushToGoogleSheet(showAlert, actionName) {
       setSyncBadge(actionName ? `Listo (${actionName})` : 'Guardado en Sheet', 'ok');
       if (showAlert) {
         if (actionName === 'precargar_certificacion') {
-          alert(`Precarga realizada correctamente. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
+          showToast(`Precarga realizada. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
         } else if (actionName === 'cerrar_certificacion') {
-          alert(`Carga Final / Cierre del día 20 completado. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
+          showToast(`Carga Final / Cierre del día 20 completado. Distritos/subdistritos compilados: ${data.distritosCompilados ?? 0}.`);
         } else {
-          alert('Planillas, fórmulas y feriados guardados en Google Sheet.');
+          showToast('Planillas, fórmulas y feriados guardados en Google Sheet.');
         }
       }
     } else {
       setSyncBadge('Error al guardar', 'err');
-      if (showAlert) alert('Error devuelto por Apps Script: ' + (data && data.error ? data.error : 'Desconocido'));
+      if (showAlert) showToast('Error devuelto por Apps Script: ' + (data && data.error ? data.error : 'Desconocido'));
     }
   } catch (err) {
     setSyncBadge('Guardado local', 'err');
-    if (showAlert) alert('Guardado localmente. Verifica la conexión con Apps Script.');
+    if (showAlert) showToast('Guardado localmente. Verifica la conexión con Apps Script.');
   }
 }
 
@@ -1359,8 +1690,6 @@ function runPrecargaCertificacion() {
 }
 
 function runCierreCertificacion() {
-  const ok = confirm('¿Confirmás la Carga Final / Cierre del período (Día 20)? Se guardarán las planillas y se compilarán distritos, subdistritos y gráficos de Madrejones.');
-  if (!ok) return;
   saveLocal();
   recalculateAndRender();
   pushToGoogleSheet(true, 'cerrar_certificacion');
@@ -1396,13 +1725,17 @@ function exportWorkbookXLSX() {
   addAoA('RESUMEN CONTRATO', contratoRows);
 
   XLSX.writeFile(wb, `Certificacion_${(appState.periodo || 'Periodo').replace(/[^a-zA-Z0-9_-]/g, '_')}_Rev04.xlsx`);
+  showToast('Archivo .XLSX generado.');
 }
 
 populateDatalists();
 loadLocal();
+populateDatalists();
 document.getElementById('periodoInput').value = appState.periodo || '21/09/2026 - 20/10/2026';
 document.getElementById('faPersonalInput').value = appState.faPersonal;
 document.getElementById('faEquiposInput').value = appState.faEquipos;
+onContratoChange();
+onPersonalChange();
 onFechaChange();
 recalculateAndRender();
 syncFromGoogleSheet(false);
