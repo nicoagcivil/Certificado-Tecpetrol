@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 07)</title>
+<title>Sistema de Certificación Vial — TECPETROL SA / BSD / EL ARENAL (Rev. 11)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
@@ -64,7 +64,7 @@
   </div>
 </div>
 
-<!-- Encabezado y controles principales (Rev. 05) -->
+<!-- Encabezado y controles principales (Rev. 11) -->
 <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
   <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
@@ -78,7 +78,7 @@
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-base sm:text-lg font-bold tracking-tight">Certificación de Servicio Vial — TECPETROL SA</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 07</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-semibold">Rev. 11</span>
           <span id="syncStatusBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium">Conectando Google Sheet...</span>
         </div>
         <p class="text-xs text-slate-400">U.T.E. Aguaragüe - Chango Norte - Central - Campo Durán & Ramos | Contratistas: BSD Ingeniería / EL ARENAL S.R.L.</p>
@@ -135,7 +135,7 @@
         <div id="cargaFormHeader" class="flex items-center justify-between mb-4 pb-3 border-b border-blue-200/80">
           <div>
             <h2 id="cargaFormTitle" class="text-base font-bold text-blue-950">Cargar Parte Diario de Personal y Equipo</h2>
-            <p id="cargaFormSubtitle" class="text-xs text-blue-800/80">Flujo Rev. 06: Validación estricta, contexto por frente y tareas desde histórico del período.</p>
+            <p id="cargaFormSubtitle" class="text-xs text-blue-800/80">Validación estricta, contexto por frente y tareas desde histórico del período.</p>
           </div>
           <span id="formZonaBadge" class="text-xs font-bold px-2.5 py-1 rounded-full badge-agg">AGUARAGÜE</span>
         </div>
@@ -150,7 +150,7 @@
             <div id="pRolInfo" class="text-[11px] text-slate-500 mt-1"></div>
           </div>
 
-          <!-- 2) Equipo / Función + Trabajo Realizado + Tarea Opcional -->
+          <!-- 2) Equipo / Función + Trabajo Realizado -->
           <div id="bloqueEquipoTrabajo" class="space-y-2.5 rounded-xl border border-blue-200 bg-blue-50/40 p-3 transition-colors">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <label class="block text-xs font-semibold text-slate-800">2. Equipo / Función y Trabajo Realizado <span class="text-rose-600">*</span></label>
@@ -163,7 +163,7 @@
                 <input id="pSupOperoEquipo" type="checkbox" onchange="onSupervisorToggleEquipo()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
                 <span class="text-xs font-bold text-indigo-950">¿Operó un equipo hoy?</span>
               </label>
-              <p class="text-[11px] text-indigo-700 mt-0.5">Sin tilde, se registra como <b>SUPERVISOR DE GUARDIA</b>.</p>
+              <p class="text-[11px] text-indigo-700 mt-0.5">Sin tilde, carga su cargo en Equipo/Función y <b>SUPERVISOR DE GUARDIA</b> en Trabajo Realizado.</p>
             </div>
 
             <!-- Selector de Equipo (14 ítems + personalizados) + Tipo Fijo/Eventual -->
@@ -219,7 +219,7 @@
             </div>
           </div>
 
-          <!-- 3) Fecha y Contrato (orden invertido: Punto 4 pasa a ser el 3) -->
+          <!-- 3) Fecha y Contrato -->
           <div id="bloqueFechaContrato" class="rounded-xl border border-blue-200 bg-blue-50/30 p-3 space-y-2.5 transition-colors">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -244,7 +244,7 @@
             </div>
           </div>
 
-          <!-- 4) CCO - AFE'S y Lugar de Trabajo (orden invertido: Punto 3 pasa a ser el 4) -->
+          <!-- 4) CCO - AFE'S y Lugar de Trabajo -->
           <div id="bloqueCcoLugar" class="rounded-xl border border-blue-200 bg-blue-50/30 p-3 space-y-2.5 transition-colors">
             <div id="tituloBloqueCcoLugar" class="text-xs font-bold text-blue-950">4. CCO - AFE'S y Lugar de Trabajo <span class="text-rose-600">*</span></div>
 
@@ -270,9 +270,9 @@
                 </div>
                 <select id="pLugarAgg" onchange="clearFieldInvalid('pLugarAgg')" class="w-full rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-medium text-blue-950 focus:ring-2 focus:ring-blue-500 focus:outline-none"></select>
               </div>
-              <div id="supervisorZonaCcoBox" class="hidden rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950">
-                <span class="font-semibold">Zona asignada al Supervisor según CCO - AFE'S:</span>
-                <span id="pSupervisorZonaCcoTexto" class="font-extrabold ml-1">CAMPO DURAN</span>
+              <div id="supervisorLugarAggBox" class="hidden">
+                <label for="pLugarSupAgg" class="block text-xs font-semibold text-blue-950 mb-1">Lugar de Trabajo (Supervisor)</label>
+                <input id="pLugarSupAgg" type="text" readonly value="CAMPO DURAN" class="w-full rounded-lg border border-blue-300 bg-blue-100/70 text-blue-950 px-3 py-2 text-xs font-extrabold" />
               </div>
             </div>
 
@@ -282,7 +282,7 @@
                 <label for="pCcoRamos" class="block text-xs font-semibold text-red-950 mb-1">CCO - AFE'S (RAMOS)</label>
                 <input id="pCcoRamos" type="text" value="MANTENIMIENTO AREA RA" readonly class="w-full rounded-lg border border-red-300 bg-red-100/80 text-red-950 px-3 py-2 text-xs font-bold" />
               </div>
-              <div>
+              <div id="lugarRamosWrap">
                 <div class="flex items-center justify-between mb-1">
                   <label for="pLugarRamos" class="block text-xs font-semibold text-red-950">Lugar de Trabajo (RAMOS) <span class="text-rose-600">*</span></label>
                   <button type="button" onclick="agregarLugarTrabajo('RAMOS')" class="text-[11px] font-bold text-red-800 hover:text-red-950 bg-red-100 hover:bg-red-200 px-2 py-0.5 rounded-md transition cursor-pointer">
@@ -290,6 +290,10 @@
                   </button>
                 </div>
                 <select id="pLugarRamos" onchange="clearFieldInvalid('pLugarRamos')" class="w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-medium text-red-950 focus:ring-2 focus:ring-red-500 focus:outline-none"></select>
+              </div>
+              <div id="supervisorLugarRamosBox" class="hidden">
+                <label for="pLugarSupRamos" class="block text-xs font-semibold text-red-950 mb-1">Lugar de Trabajo (Supervisor)</label>
+                <input id="pLugarSupRamos" type="text" readonly value="RAMOS" class="w-full rounded-lg border border-red-300 bg-red-100/80 text-red-950 px-3 py-2 text-xs font-extrabold" />
               </div>
             </div>
           </div>
@@ -713,6 +717,7 @@ function getDateStatus(dateStr) {
 }
 
 function onFechaChange() {
+  clearFieldInvalid('pFecha');
   const f = document.getElementById('pFecha').value;
   const st = getDateStatus(f);
   const chk = document.getElementById('pFeriado');
@@ -969,18 +974,16 @@ function refreshTrabajosSelect(selectedValue) {
   const claveEq = getClaveEquipoHistorico();
   const hist = obtenerTrabajosHistoricosPeriodo(claveEq);
 
-  // Sin tareas por defecto para equipos el primer día: solo histórico del equipo/período o SUPERVISOR DE GUARDIA
   const listaFinal = [];
   const pushUnique = item => {
     if (item && !listaFinal.includes(item)) listaFinal.push(item);
   };
 
-  hist.desdePeriodo.forEach(pushUnique);
-
   if (per && per.esSupervisor && !supOpero) {
     pushUnique('SUPERVISOR DE GUARDIA');
   }
 
+  hist.desdePeriodo.forEach(pushUnique);
   hist.otrosPeriodos.forEach(pushUnique);
 
   sel.innerHTML = '<option value="">— Seleccionar trabajo realizado —</option>' +
@@ -988,6 +991,8 @@ function refreshTrabajosSelect(selectedValue) {
 
   if (prev && listaFinal.includes(prev)) {
     sel.value = prev;
+  } else if (per && per.esSupervisor && !supOpero) {
+    sel.value = 'SUPERVISOR DE GUARDIA';
   } else if (listaFinal.length === 1) {
     sel.value = listaFinal[0];
   } else {
@@ -999,7 +1004,7 @@ function refreshTrabajosSelect(selectedValue) {
       info.textContent = `Histórico del período (${hist.desdePeriodo.length}) cargado para "${claveEq === '__GENERAL__' ? 'general' : claveEq}". Podés elegir de la lista o tocar "+ Agregar trabajo".`;
       info.className = 'text-[10px] text-emerald-700 font-medium';
     } else if (per && per.esSupervisor && !supOpero) {
-      info.textContent = 'Supervisión de guardia activa. Podés seleccionar SUPERVISOR DE GUARDIA o tocar "+ Agregar trabajo".';
+      info.textContent = 'Para supervisores sin equipo operado se completa SUPERVISOR DE GUARDIA.';
       info.className = 'text-[10px] text-slate-500';
     } else {
       info.textContent = `Sin tareas previas para "${claveEq === '__GENERAL__' ? 'este equipo' : claveEq}". Tocá "+ Agregar trabajo" para escribir la tarea.`;
@@ -1056,9 +1061,9 @@ function getFuncionCalculada() {
   }
   if (per.esSupervisor) {
     if (supOpero && eqElegido) {
-      return `${eqElegido} (${tipoEquipo || 'FIJO'} - GUARDIA)`;
+      return `${per.cargo} — ${eqElegido} (${tipoEquipo || 'FIJO'})`;
     }
-    return 'SUPERVISOR DE GUARDIA';
+    return per.cargo || 'Supervisor';
   }
   if (eqElegido) {
     return `${eqElegido} (${tipoEquipo || 'FIJO'})`;
@@ -1074,7 +1079,14 @@ function getTrabajoRealizadoCalculado() {
   const selTrab = document.getElementById('pTrabajoSelect');
 
   if (textoManual) return textoManual;
-  return selTrab ? selTrab.value.trim().toUpperCase() : '';
+  if (selTrab && selTrab.value.trim()) return selTrab.value.trim().toUpperCase();
+
+  const per = getPersonaSeleccionada();
+  const supOpero = Boolean(per && per.esSupervisor && document.getElementById('pSupOperoEquipo').checked);
+  if (per && per.esSupervisor && !supOpero) {
+    return 'SUPERVISOR DE GUARDIA';
+  }
+  return '';
 }
 
 function actualizarEtiquetaFuncionYTrabajo() {
@@ -1110,18 +1122,30 @@ function getZonaSupervisorPorCco(cco) {
 function actualizarVistaSupervisorLugar() {
   const per = getPersonaSeleccionada();
   const contrato = document.getElementById('pContrato') ? document.getElementById('pContrato').value : 'AGG';
-  const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+  const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : '';
+
   const lugarAggWrap = document.getElementById('lugarAggWrap');
-  const supZonaBox = document.getElementById('supervisorZonaCcoBox');
-  const supZonaTxt = document.getElementById('pSupervisorZonaCcoTexto');
+  const supAggBox = document.getElementById('supervisorLugarAggBox');
+  const supAggInput = document.getElementById('pLugarSupAgg');
+
+  const lugarRamosWrap = document.getElementById('lugarRamosWrap');
+  const supRamosBox = document.getElementById('supervisorLugarRamosBox');
+  const supRamosInput = document.getElementById('pLugarSupRamos');
 
   const esSupAgg = Boolean(per && per.esSupervisor && contrato === 'AGG');
+  const esSupRamos = Boolean(per && per.esSupervisor && contrato === 'RAMOS');
+
   if (lugarAggWrap) lugarAggWrap.classList.toggle('hidden', esSupAgg);
-  if (supZonaBox) supZonaBox.classList.toggle('hidden', !esSupAgg);
-  if (supZonaTxt) supZonaTxt.textContent = getZonaSupervisorPorCco(cco);
+  if (supAggBox) supAggBox.classList.toggle('hidden', !esSupAgg);
+  if (supAggInput) supAggInput.value = getZonaSupervisorPorCco(cco);
+
+  if (lugarRamosWrap) lugarRamosWrap.classList.toggle('hidden', esSupRamos);
+  if (supRamosBox) supRamosBox.classList.toggle('hidden', !esSupRamos);
+  if (supRamosInput) supRamosInput.value = 'RAMOS';
 }
 
 function onCcoAggChange() {
+  clearFieldInvalid('pCcoAgg');
   refreshLugaresSelect();
   actualizarVistaSupervisorLugar();
 }
@@ -1148,7 +1172,7 @@ function onPersonalChange() {
   }
 
   rolInfo.textContent = per.esSupervisor
-    ? `${per.cargo} (SUPERVISOR DE GUARDIA) · Contrato base: ${per.contratoBase}`
+    ? `${per.cargo} · Contrato base: ${per.contratoBase}`
     : `Contrato base: ${per.contratoBase}`;
 
   if (cSel) {
@@ -1220,7 +1244,7 @@ function aplicarContextoVisualContrato(contrato) {
     subtitle.className = esRamos ? 'text-xs text-red-800/85' : 'text-xs text-blue-800/85';
   }
   if (badge) {
-    badge.textContent = esRamos ? 'RAMOS (ROJO)' : 'AGUARAGÜE (AZUL)';
+    badge.textContent = esRamos ? 'RAMOS' : 'AGUARAGÜE';
     badge.className = esRamos
       ? 'text-xs font-bold px-2.5 py-1 rounded-full badge-ra'
       : 'text-xs font-bold px-2.5 py-1 rounded-full badge-agg';
@@ -1281,7 +1305,7 @@ function refreshLugaresSelect(selectedValue) {
       opts.map(z => `<option value="${z}">${z}</option>`).join('');
     if (prev && opts.includes(prev)) selRa.value = prev;
   } else {
-    const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+    const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : '';
     const selAgg = document.getElementById('pLugarAgg');
     if (!selAgg) return;
     const prev = selectedValue || selAgg.value;
@@ -1291,6 +1315,24 @@ function refreshLugaresSelect(selectedValue) {
     if (prev && opts.includes(prev)) selAgg.value = prev;
   }
 }
+
+function agregarLugarTrabajo(contrato) {
+  modalNuevoEquipoMode = false;
+  pendingLugarContrato = contrato;
+  const cco = document.getElementById('pCcoAgg') ? document.getElementById('pCcoAgg').value : 'MANTENIMIENTO AREA CD';
+  const lbl = document.querySelector('#modal-lugar form label');
+  const inp = document.getElementById('modal-lugar-input');
+  if (lbl) lbl.textContent = 'Nombre del lugar / pozo / locación';
+  document.getElementById('modal-lugar-titulo').textContent = `Agregar lugar de trabajo (${contrato})`;
+  document.getElementById('modal-lugar-sub').textContent = contrato === 'RAMOS'
+    ? 'Se agregará a la lista de lugares de RAMOS (MANTENIMIENTO AREA RA).'
+    : `Se agregará al CCO seleccionado: ${cco || 'MANTENIMIENTO AREA CD'}.`;
+  inp.value = '';
+  inp.placeholder = 'Ej: POZO CD 1045 o CANTERA NORTE';
+  document.getElementById('modal-lugar').classList.remove('hidden');
+  setTimeout(() => inp.focus(), 40);
+}
+
 function validarFormularioParte() {
   clearAllFormValidationMarks();
 
@@ -1326,8 +1368,12 @@ function validarFormularioParte() {
     return null;
   }
   if (!modoAgregarTrabajoManual && (!selTrabajo || !selTrabajo.value.trim())) {
-    markFieldInvalid('pTrabajoSelect', 'Seleccioná un Trabajo Realizado o tocá "+ Agregar trabajo" para escribirlo.');
-    return null;
+    if (per.esSupervisor && !supOpero) {
+      selTrabajo.value = 'SUPERVISOR DE GUARDIA';
+    } else {
+      markFieldInvalid('pTrabajoSelect', 'Seleccioná un Trabajo Realizado o tocá "+ Agregar trabajo" para escribirlo.');
+      return null;
+    }
   }
 
   const fecha = document.getElementById('pFecha').value;
@@ -1358,10 +1404,14 @@ function validarFormularioParte() {
 
   if (contrato === 'RAMOS') {
     ccoFinal = 'MANTENIMIENTO AREA RA';
-    lugarFinal = document.getElementById('pLugarRamos').value.trim();
-    if (!lugarFinal) {
-      markFieldInvalid('pLugarRamos', 'Seleccioná o agregá un Lugar de Trabajo para RAMOS (Punto 4).');
-      return null;
+    if (per.esSupervisor) {
+      lugarFinal = 'RAMOS';
+    } else {
+      lugarFinal = document.getElementById('pLugarRamos').value.trim();
+      if (!lugarFinal) {
+        markFieldInvalid('pLugarRamos', 'Seleccioná o agregá un Lugar de Trabajo para RAMOS (Punto 4).');
+        return null;
+      }
     }
   } else {
     ccoFinal = document.getElementById('pCcoAgg').value.trim();
@@ -1390,7 +1440,7 @@ function validarFormularioParte() {
     tipoEquipo: requiereEquipo ? tipoEquipo : '',
     ccoFinal,
     lugarFinal,
-    trabajoBaseGuardar: textoManual || selTrabajo.value.trim().toUpperCase(),
+    trabajoBaseGuardar: textoManual || getTrabajoRealizadoCalculado(),
     trabajoFinal: getTrabajoRealizadoCalculado()
   };
 }
@@ -1519,8 +1569,9 @@ function submitLugarModal(ev) {
     }
     refreshLugaresSelect(limpio);
     document.getElementById('pLugarRamos').value = limpio;
+    clearFieldInvalid('pLugarRamos');
   } else {
-    const cco = document.getElementById('pCcoAgg').value;
+    const cco = document.getElementById('pCcoAgg').value || 'MANTENIMIENTO AREA CD';
     if (!appState.lugaresPersonalizados.AGG) appState.lugaresPersonalizados.AGG = {};
     if (!Array.isArray(appState.lugaresPersonalizados.AGG[cco])) appState.lugaresPersonalizados.AGG[cco] = [];
     const base = ZONAS_AGG_POR_CCO[cco] || [];
@@ -1529,6 +1580,7 @@ function submitLugarModal(ev) {
     }
     refreshLugaresSelect(limpio);
     document.getElementById('pLugarAgg').value = limpio;
+    clearFieldInvalid('pLugarAgg');
   }
 
   closeLugarModal();
@@ -1950,12 +2002,12 @@ function setSyncBadge(text, mode) {
 }
 
 function saveLocal() {
-  try { localStorage.setItem('tecpetrol_cert_rev07', JSON.stringify(appState)); } catch (e) {}
+  try { localStorage.setItem('tecpetrol_cert_rev11', JSON.stringify(appState)); } catch (e) {}
 }
 
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('tecpetrol_cert_rev07') || localStorage.getItem('tecpetrol_cert_rev06') || localStorage.getItem('tecpetrol_cert_rev05') || localStorage.getItem('tecpetrol_cert_rev04') || localStorage.getItem('tecpetrol_cert_rev03');
+    const raw = localStorage.getItem('tecpetrol_cert_rev11') || localStorage.getItem('tecpetrol_cert_rev07');
     if (raw) {
       const parsed = JSON.parse(raw);
       appState = { ...appState, ...parsed };
