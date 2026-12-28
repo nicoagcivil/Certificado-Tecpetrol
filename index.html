@@ -666,7 +666,9 @@ function esEquipoSinHorasMaquina(nombreEquipo) {
   const clave = String(nombreEquipo || '').trim().toUpperCase();
   return EQUIPOS_SIN_HORAS_MAQUINA.includes(clave);
 }
- function esSupervisorSinOperarEquipo() {
+
+function esSupervisorSinOperarEquipo() {
+  if (typeof getPersonaSeleccionada !== 'function') return false;
   const per = getPersonaSeleccionada();
   if (!per || !per.esSupervisor) return false;
   const supChk = document.getElementById('pSupOperoEquipo');
