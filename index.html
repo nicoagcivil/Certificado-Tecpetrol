@@ -666,6 +666,18 @@ function esEquipoSinHorasMaquina(nombreEquipo) {
   const clave = String(nombreEquipo || '').trim().toUpperCase();
   return EQUIPOS_SIN_HORAS_MAQUINA.includes(clave);
 }
+ function esSupervisorSinOperarEquipo() {
+  const per = getPersonaSeleccionada();
+  if (!per || !per.esSupervisor) return false;
+  const supChk = document.getElementById('pSupOperoEquipo');
+  return !(supChk && supChk.checked);
+}
+
+function debeBloquearHorasMaquina() {
+  if (esSupervisorSinOperarEquipo()) return true;
+  const eqSel = document.getElementById('pEquipoSelect');
+  return esEquipoSinHorasMaquina(eqSel ? eqSel.value : '');
+}
 
 function getTodayISO() {
   const now = new Date();
@@ -912,7 +924,6 @@ function isPaso4Completo() {
   if (per.esSupervisor) return true;
   return Boolean(document.getElementById('pLugarAgg').value.trim());
 }
-
 function setBloqueHabilitado(id, enabled) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -920,13 +931,23 @@ function setBloqueHabilitado(id, enabled) {
   el.querySelectorAll('input, select, button, textarea').forEach(ctrl => {
     if (ctrl.id === 'pLugarSupAgg' || ctrl.id === 'pLugarSupRamos' || ctrl.id === 'pCcoRamos') return;
     if (ctrl.id === 'pHsMaq') {
-      const eqActual = document.getElementById('pEquipoSelect') ? document.getElementById('pEquipoSelect').value : '';
-      if (esEquipoSinHorasMaquina(eqActual)) {
-        ctrl.disabled = true;
-        ctrl.readOnly = true;
-        return;
+      const bloquearHs = debeBloquearHorasMaquina();
+      ctrl.disabled = !enabled || bloquearHs;
+      ctrl.readOnly = bloquearHs;
+      if (bloquearHs) {
+        ctrl.value = '';
+        ctrl.placeholder = '—';
+        ctrl.classList.add('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+      } else {
+        ctrl.placeholder = '';
+        ctrl.classList.remove('bg-slate-100', 'text-slate-400', 'cursor-not-allowed');
+        if (ctrl.value === '') ctrl.value = '9';
       }
+      return;
     }
+    ctrl.disabled = !enabled;
+  });
+}
     ctrl.disabled = !enabled;
   });
 }
